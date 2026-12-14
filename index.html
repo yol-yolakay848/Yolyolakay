@@ -1,147 +1,92 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Yo'l-Yo'lakay — Shahar ichi taksi</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='115' fill='%23FFFFFF'/%3E%3Cpath d='M245 270 L275 215 Q283 203 298 203 L388 203 Q403 203 411 215 L441 270 Q458 278 458 300 L458 355 Q458 370 443 370 L243 370 Q228 370 228 355 L228 300 Q228 278 245 270 Z' fill='%23FF6B00'/%3E%3Cpath d='M282 223 L404 223 L420 264 L266 264 Z' fill='%23FFFFFF'/%3E%3Ccircle cx='272' cy='312' r='16' fill='%23FFFFFF'/%3E%3Ccircle cx='414' cy='312' r='16' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <meta name="theme-color" content="#FFCC00">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: #F3F4F6; color: #111827; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    .header { background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); color: white; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10; flex-shrink: 0; }
-    .logo { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-    .logo span { color: #FFCC00; }
-    .role-switch { display: flex; background: rgba(255,255,255,0.12); border-radius: 10px; padding: 3px; }
-    .role-btn { border: none; background: transparent; color: #CBD5E1; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.25s; }
-    .role-btn.active { background: #FFCC00; color: #0F172A; box-shadow: 0 2px 6px rgba(255,204,0,0.4); }
-    .map-area { flex: 1; min-height: 110px; position: relative; background: #E5E7EB; overflow: hidden; background-image: linear-gradient(to right, #ffffff 3px, transparent 3px), linear-gradient(to bottom, #ffffff 3px, transparent 3px); background-size: 60px 60px; }
-    .road-main { position: absolute; background: #CBD5E1; border: 2px dashed #94A3B8; }
-    .road-h { top: 45%; left: 0; width: 100%; height: 24px; }
-    .road-v { left: 48%; top: 0; width: 24px; height: 100%; }
-    .car { position: absolute; font-size: 22px; transition: all 3s linear; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25)); }
-    .pin-center { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -80%); background: #EF4444; color: white; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 4px 12px rgba(239,68,68,0.4); animation: bounce 1.5s infinite; }
-    @keyframes bounce { 0%, 100% { transform: translate(-50%, -80%); } 50% { transform: translate(-50%, -95%); } }
-    .sheet { background: #FFFFFF; border-radius: 22px 22px 0 0; padding: 14px 16px 18px; box-shadow: 0 -8px 25px rgba(0,0,0,0.12); z-index: 20; flex-shrink: 0; }
-    .input-group { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-    .input-group:focus-within { border-color: #3B82F6; background: #EFF6FF; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .dot-green { background: #10B981; }
-    .dot-red { background: #EF4444; }
-    .dot-blue { background: #3B82F6; }
-    input { border: none; background: transparent; width: 100%; font-size: 14px; font-weight: 500; outline: none; color: #0F172A; }
-    .tariffs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 10px; }
-    .tariff-card { border: 2px solid #E2E8F0; border-radius: 12px; padding: 7px 6px; text-align: center; cursor: pointer; transition: 0.2s; background: #F8FAFC; }
-    .tariff-card.selected { border-color: #2563EB; background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%); box-shadow: 0 3px 8px rgba(37,99,235,0.15); }
-    .t-icon { font-size: 18px; margin-bottom: 2px; }
-    .t-name { font-size: 12px; font-weight: 700; color: #1E293B; }
-    .t-price { font-size: 11px; font-weight: 600; color: #2563EB; }
-    .btn-main { width: 100%; padding: 13px; border: none; border-radius: 14px; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, #FFCC00 0%, #F59E0B 100%); color: #0F172A; cursor: pointer; box-shadow: 0 4px 12px rgba(245,158,11,0.35); transition: 0.2s; }
-    .btn-main:active { transform: scale(0.98); }
-    .order-card { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 1.5px solid #10B981; border-radius: 14px; padding: 12px; }
-    .driver-list-wrap { max-height: 55vh; overflow-y: auto; }
-    .driver-item { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; background: #DBEAFE; color: #1D4ED8; }
-    .btn-accept { background: #10B981; color: white; border: none; padding: 9px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; width: 100%; }
-    .btn-cancel { background: #EF4444; color: white; border: none; padding: 8px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px; margin-top: 6px; width: 100%; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yo'l-Yo'lakay</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#f0f2f5;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.header{background:#161b26;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:19px;font-weight:800;color:#ffcc00}
+.mode-switch{background:#262d3d;border-radius:20px;padding:3px;display:flex}
+.mode-btn{border:none;background:transparent;color:#a0aec0;padding:6px 14px;border-radius:18px;font-weight:600;font-size:13px;cursor:pointer}
+.mode-btn.active{background:#ffcc00;color:#161b26}
+.map-area{flex:1;position:relative;background:#e9ecef;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:60px 60px}
+.road-v{position:absolute;top:0;bottom:0;left:50%;width:34px;background:#cfd4da;transform:translateX(-50%);border-left:2px dashed #fff;border-right:2px dashed #fff}
+.road-h{position:absolute;left:0;right:0;top:45%;height:34px;background:#cfd4da;transform:translateY(-50%);border-top:2px dashed #fff;border-bottom:2px dashed #fff}
+.user-pin{position:absolute;top:41%;left:50%;transform:translate(-50%,-50%);background:#ff4d4f;color:#fff;padding:6px 14px;border-radius:16px;font-size:13px;font-weight:600}
+.car{position:absolute;font-size:25px}
+.sheet{background:#fff;border-radius:24px 24px 0 0;padding:18px 16px;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.inp{display:flex;align-items:center;background:#f7f8fa;border:1px solid #e2e8f0;border-radius:12px;padding:11px 14px;margin-bottom:9px}
+.dot{width:10px;height:10px;border-radius:50%;margin-right:10px}
+.inp input{border:none;background:transparent;width:100%;font-size:15px;outline:none}
+.tariffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.t-card{border:2px solid #e2e8f0;border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer}
+.t-card.sel{border-color:#2563eb;background:#eff6ff}
+.btn{width:100%;background:#ffcc00;color:#161b26;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
+#d-view{display:none;flex:1;padding:16px;overflow-y:auto}
+.o-card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;border-left:5px solid #ffcc00}
+.acc-btn{margin-top:8px;width:100%;padding:9px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer}
+</style>
 </head>
 <body>
-  <div class="header">
-    <div class="logo">🚕 <span>Yo'l-Yo'lakay</span></div>
-    <div class="role-switch">
-      <button class="role-btn active" id="btnPassenger" onclick="switchRole('passenger')">Yo'lovchi</button>
-      <button class="role-btn" id="btnDriver" onclick="switchRole('driver')">Haydovchi</button>
-    </div>
-  </div>
-
-  <div class="map-area" id="mapArea">
-    <div class="road-main road-h"></div>
-    <div class="road-main road-v"></div>
-    <div class="pin-center">📍 Siz shu yerdasiz</div>
-    <div class="car" id="car1" style="top: 40%; left: 10%;">🚖</div>
-    <div class="car" id="car2" style="top: 15%; left: 46%;">🚕</div>
-    <div class="car" id="car3" style="top: 40%; left: 75%;">🚘</div>
-  </div>
-
-  <div class="sheet">
-    <div id="passengerView">
-      <div id="bookingForm">
-        <div class="input-group">
-          <div class="dot dot-green"></div>
-          <input type="text" id="fromInput" placeholder="Qayerdan? (Masalan: Markaziy bozor)">
-        </div>
-        <div class="input-group">
-          <div class="dot dot-red"></div>
-          <input type="text" id="toInput" placeholder="Qayerga? (Masalan: Vokzal)">
-        </div>
-        <div class="input-group">
-          <div class="dot dot-blue"></div>
-          <input type="tel" id="phoneInput" placeholder="Telefon: +998 90 123 45 67">
-        </div>
-
-        <div class="tariffs">
-          <div class="tariff-card selected" onclick="selectTariff(this, 'Ekonom', '10 000 so\'m')">
-            <div class="t-icon">🚗</div>
-            <div class="t-name">Ekonom</div>
-            <div class="t-price">10 000 so'm</div>
-          </div>
-          <div class="tariff-card" onclick="selectTariff(this, 'Komfort', '15 000 so\'m')">
-            <div class="t-icon">🚙</div>
-            <div class="t-name">Komfort</div>
-            <div class="t-price">15 000 so'm</div>
-          </div>
-          <div class="tariff-card" onclick="selectTariff(this, 'Dostavka', '12 000 so\'m')">
-            <div class="t-icon">📦</div>
-            <div class="t-name">Dostavka</div>
-            <div class="t-price">12 000 so'm</div>
-          </div>
-        </div>
-
-        <button class="btn-main" onclick="createOrder()">🚕 Taksi chaqirish</button>
-      </div>
-
-      <div id="activeOrderBox" class="order-card hidden">
-        <div style="font-weight: 800; color: #065F46; margin-bottom: 4px;" id="orderStatusText">⏳ Haydovchi qidirilmoqda...</div>
-        <div style="font-size: 14px; color: #1E293B;" id="orderRouteText"></div>
-        <div style="font-size: 13px; color: #047857; margin-top: 4px;" id="orderTariffText"></div>
-        <button class="btn-cancel" onclick="cancelMyOrder()">Buyurtmani bekor qilish</button>
-      </div>
-    </div>
-
-    <div id="driverView" class="hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="font-size:15px;">📋 Faol buyurtmalar</h3>
-        <span class="badge" id="ordersCount">0 ta</span>
-      </div>
-      <div class="driver-list-wrap" id="ordersList">Yuklanmoqda...</div>
-    </div>
-  </div>
-
-  <script>
-    const DB_URL = "https://firebaseio.com";
-    let selectedTariff = "Ekonom";
-    let selectedPrice = "10 000 so'm";
-    let myOrderId = localStorage.getItem("yol_order_id") || null;
-
-    setInterval(() => {
-      document.getElementById("car1").style.left = (Math.random() * 80 + 5) + "%";
-      document.getElementById("car2").style.top = (Math.random() * 75 + 5) + "%";
-      document.getElementById("car3").style.left = (Math.random() * 80 + 5) + "%";
-    }, 3200);
-
-    function switchRole(role) {
-      document.getElementById("btnPassenger").classList.toggle("active", role === "passenger");
-      document.getElementById("btnDriver").classList.toggle("active", role === "driver");
-      document.getElementById("passengerView").classList.toggle("hidden", role !== "passenger");
-      document.getElementById("driverView").classList.toggle("hidden", role !== "driver");
-      if (role === "driver") loadOrders();
-    }
-
-    function selectTariff(el, name, price) {
-      document.querySelectorAll(".tariff-card").forEach(c => c.classList.remove("selected"));
-      el.classList.add("selected");
+<div class="header">
+<div class="logo">🚕 Yo'l-Yo'lakay</div>
+<div class="mode-switch">
+<button id="b-p" class="mode-btn active" onclick="sw('p')">Yo'lovchi</button>
+<button id="b-d" class="mode-btn" onclick="sw('d')">Haydovchi</button>
+</div>
+</div>
+<div id="p-view" style="display:flex;flex-direction:column;flex:1">
+<div class="map-area">
+<div class="road-v"></div><div class="road-h"></div>
+<div class="user-pin">Siz shu yerdasiz</div>
+<div class="car" style="top:22%;left:47%">🚕</div>
+<div class="car" style="top:41%;left:10%">🚖</div>
+<div class="car" style="top:41%;left:78%">🚗</div>
+</div>
+<div class="sheet">
+<div class="inp"><div class="dot" style="background:#10b981"></div><input id="f-in" placeholder="Qayerdan? (Masalan: Markaziy bozor)"></div>
+<div class="inp"><div class="dot" style="background:#ef4444"></div><input id="t-in" placeholder="Qayerga? (Masalan: Vokzal)"></div>
+<div class="inp"><div class="dot" style="background:#3b82f6"></div><input id="p-in" type="tel" placeholder="Telefon: +998 90 123 45 67"></div>
+<div class="tariffs">
+<div class="t-card sel" onclick="selT(this,'Ekonom','10 000 so\'m')"><div>🚗</div><b>Ekonom</b><div style="font-size:12px;color:#64748b">10 000 so'm</div></div>
+<div class="t-card" onclick="selT(this,'Komfort','15 000 so\'m')"><div>🚙</div><b>Komfort</b><div style="font-size:12px;color:#64748b">15 000 so'm</div></div>
+<div class="t-card" onclick="selT(this,'Dostavka','12 000 so\'m')"><div>📦</div><b>Dostavka</b><div style="font-size:12px;color:#64748b">12 000 so'm</div></div>
+</div>
+<button class="btn" onclick="send()">🚕 Taksi chaqirish</button>
+</div>
+</div>
+<div id="d-view"><h3 style="margin-bottom:10px">📋 Buyurtmalar</h3><div id="list">Yuklanmoqda...</div></div>
+<script>
+const CFG={apiKey:"AIzaSyD34N1dKDgCgj4cmJPjLxTwBhqUn7NKwCM",databaseURL:"https://firebaseio.com"};
+let tar={n:'Ekonom',p:"10 000 so'm"},ref=null;
+const ld=s=>new Promise(r=>{const e=document.createElement('script');e.src=s;e.onload=r;document.head.appendChild(e)});
+(async()=>{
+const u="https://gstatic.com";
+await ld(u+"firebase-app-compat.js");await ld(u+"firebase-database-compat.js");
+firebase.initializeApp(CFG);ref=firebase.database().ref('orders');
+ref.on('value',s=>{
+const l=document.getElementById('list');l.innerHTML='';const d=s.val();
+if(!d){l.innerHTML="Buyurtmalar yo'q.";return}
+Object.entries(d).reverse().forEach(([id,o])=>{
+const c=document.createElement('div');c.className='o-card';
+c.innerHTML=`<p><b>📍 Qayerdan:</b> ${o.f}</p><p><b>🏁 Qayerga:</b> ${o.t}</p><p><b>📞 Tel:</b> <a href="tel:${o.p}">${o.p}</a></p><p><b>🚕 Tarif:</b> ${o.tr} (${o.pr})</p>`+(o.st==='yangi'?`<button class="acc-btn" onclick="acc('${id}')">✅ Qabul qilish</button>`:`<p style="color:green;font-weight:bold;margin-top:6px">✔ Qabul qilingan</p>`);
+l.appendChild(c);
+});
+});
+})();
+function selT(e,n,p){document.querySelectorAll('.t-card').forEach(c=>c.classList.remove('sel'));e.classList.add('sel');tar={n,p}}
+function sw(m){document.getElementById('p-view').style.display=m==='p'?'flex':'none';document.getElementById('d-view').style.display=m==='d'?'block':'none';document.getElementById('b-p').classList.toggle('active',m==='p');document.getElementById('b-d').classList.toggle('active',m==='d')}
+function send(){
+const f=document.getElementById('f-in').value.trim(),t=document.getElementById('t-in').value.trim(),p=document.getElementById('p-in').value.trim();
+if(!f||!t||!p)return alert("Barcha maydonlarni to'ldiring!");
+if(!ref)return alert("Baza ulanmoqda...");
+ref.push({f,t,p,tr:tar.n,pr:tar.p,st:'yangi'}).then(()=>{alert("Buyurtma yuborildi!");document.getElementById('f-in').value='';document.getElementById('t-in').value=''});
+}
+function acc(id){ref&&ref.child(id).update({st:'ok'})}
+</script>
+</body>
+</html>

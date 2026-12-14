@@ -1,101 +1,1408 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yo'l-Yo'lakay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Yo'l-Yo'lakay PRO — Marg'ilon Taksi</title>
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://unpkg.com" />
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#f0f2f5;display:flex;flex-direction:column;min-height:100vh;overflow-y:auto}
-.header{background:#161b26;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.logo{font-size:19px;font-weight:800;color:#ffcc00}
-.mode-switch{background:#262d3d;border-radius:20px;padding:3px;display:flex}
-.mode-btn{border:none;background:transparent;color:#a0aec0;padding:6px 14px;border-radius:18px;font-weight:600;font-size:13px;cursor:pointer}
-.mode-btn.active{background:#ffcc00;color:#161b26}
-.map-area{height:210px;flex-shrink:0;position:relative;background:#e9ecef;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:60px 60px;overflow:hidden}
-.road-v{position:absolute;top:0;bottom:0;left:50%;width:34px;background:#cfd4da;transform:translateX(-50%);border-left:2px dashed #fff;border-right:2px dashed #fff}
-.road-h{position:absolute;left:0;right:0;top:50%;height:34px;background:#cfd4da;transform:translateY(-50%);border-top:2px dashed #fff;border-bottom:2px dashed #fff}
-.user-pin{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#ff4d4f;color:#fff;padding:6px 14px;border-radius:16px;font-size:13px;font-weight:600}
-.car{position:absolute;font-size:24px}
-.sheet{background:#fff;border-radius:24px 24px 0 0;padding:18px 16px 35px;box-shadow:0 -4px 20px rgba(0,0,0,.08);flex:1;margin-top:-16px;z-index:10}
-.inp{display:flex;align-items:center;background:#f7f8fa;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.dot{width:10px;height:10px;border-radius:50%;margin-right:10px;flex-shrink:0}
-.inp input{border:none;background:transparent;width:100%;font-size:15px;outline:none}
-.tariffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
-.t-card{border:2px solid #e2e8f0;border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer}
-.t-card.sel{border-color:#2563eb;background:#eff6ff}
-.btn{width:100%;background:#ffcc00;color:#161b26;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
-#d-view{display:none;flex:1;padding:16px}
-.o-card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;border-left:5px solid #ffcc00;box-shadow:0 2px 6px rgba(0,0,0,.05)}
-.acc-btn{margin-top:10px;width:100%;padding:11px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer}
-</style>
-</head>
+:root {
+  --bg-main: #f4f5f7;
+  --bg-card: #ffffff;
+  --bg-input: #f1f3f5;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-gold: #f59e0b;
+  --border-color: #e5e7eb;
+  --shadow-lg: 0 -10px 30px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --header-bg: #111827;
+  --danger: #ef4444;
+  --info: #3b82f6;
+}
+
+[data-theme="dark"] {
+  --bg-main: #0b0f19;
+  --bg-card: #151c2c;
+  --bg-input: #1e293b;
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --accent: #facc15;
+  --accent-hover: #eab308;
+  --accent-gold: #f59e0b;
+  --border-color: #2d3748;
+  --shadow-lg: 0 -10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --header-bg: #070a12;
+  --danger: #f87171;
+  --info: #60a5fa;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* TOP NAVBAR */
+.navbar {
+  background-color: var(--header-bg);
+  color: #ffffff;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-icon {
+  background: var(--accent);
+  color: #111827;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.brand-text {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.brand-badge {
+  font-size: 10px;
+  background: rgba(255,255,255,0.15);
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #facc15;
+  font-weight: 700;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-btn {
+  background: rgba(255,255,255,0.12);
+  border: none;
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.role-tabs {
+  background: rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 3px;
+  display: flex;
+}
+
+.role-btn {
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.role-btn.active {
+  background: var(--accent);
+  color: #111827;
+}
+
+/* SUB NAVIGATION BAR */
+.sub-nav {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 10px;
+  position: sticky;
+  top: 58px;
+  z-index: 999;
+}
+
+.sub-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sub-tab.active {
+  color: var(--text-primary);
+  background: var(--bg-input);
+}
+
+/* MAP CONTAINER */
+.map-wrapper {
+  position: relative;
+  height: 270px;
+  width: 100%;
+  background: #e5e7eb;
+  z-index: 1;
+}
+
+#map {
+  height: 100%;
+  width: 100%;
+}
+
+.map-overlay-btns {
+  position: absolute;
+  right: 12px;
+  bottom: 28px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-action-btn {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-hint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(17, 24, 39, 0.85);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 500;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+}
 <body>
-<div class="header">
-<div class="logo">🚕 Yo'l-Yo'lakay</div>
-<div class="mode-switch">
-<button id="b-p" class="mode-btn active" onclick="sw('p')">Yo'lovchi</button>
-<button id="b-d" class="mode-btn" onclick="sw('d')">Haydovchi</button>
+
+<!-- TOP NAVBAR -->
+<header class="navbar">
+  <div class="brand">
+    <div class="brand-icon">🚕</div>
+    <div>
+      <div class="brand-text">Yo'l-Yo'lakay <span class="brand-badge">PRO</span></div>
+      <div style="font-size: 11px; color: #9ca3af;">Marg'ilon & Vodiy</div>
+    </div>
+  </div>
+  <div class="nav-controls">
+    <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="Tungi/Kunduzgi rejim">🌙</button>
+    <div class="role-tabs">
+      <button class="role-btn active" id="tabPassenger" onclick="switchRole('passenger')">Yo'lovchi</button>
+      <button class="role-btn" id="tabDriver" onclick="switchRole('driver')">Haydovchi</button>
+    </div>
+  </div>
+</header>
+
+<!-- SUB NAVIGATION -->
+<nav class="sub-nav" id="passengerSubNav">
+  <button class="sub-tab active" id="subOrderBtn" onclick="switchPassengerTab('order')">🚖 Taksi chaqirish</button>
+  <button class="sub-tab" id="subHistoryBtn" onclick="switchPassengerTab('history')">📜 Safarlar tarixi</button>
+  <button class="sub-tab" onclick="openAdminPrompt()">🔐 Admin</button>
+</nav>
+
+<!-- ================= PASSENGER SECTION ================= -->
+<main id="passengerMain">
+
+  <!-- TAB 1: ORDER & MAP -->
+  <div id="passengerOrderTab">
+    <div class="map-wrapper">
+      <div class="map-hint" id="mapHintText">📍 Xaritaga bosib manzilni tanlang</div>
+      <div id="map"></div>
+      <div class="map-overlay-btns">
+        <button class="map-action-btn" onclick="locateUser()" title="Mening joylashuvim">🎯</button>
+        <button class="map-action-btn" onclick="swapLocations()" title="Manzillarni almashtirish">⇅</button>
+      </div>
+    </div>
+
+    <div class="bottom-panel">
+      <div class="sheet-handle"></div>
+
+      <!-- ACTIVE RIDE LIVE TRACKER (SHOWN WHEN ORDER IS ACTIVE) -->
+      <div class="active-ride-card" id="activeRideCard">
+        <div class="pulse-badge">
+          <div class="pulse-dot"></div>
+          <span id="liveStatusText">Haydovchi qidirilmoqda...</span>
+        </div>
+        <div id="liveDriverInfo" style="font-size: 14px; margin-bottom: 10px; line-height: 1.5;"></div>
+        <div style="display: flex; gap: 8px;">
+          <a href="#" id="liveCallDriverBtn" class="btn-sm btn-call" style="flex:1; display:none;">📞 Haydovchiga qo'ng'iroq</a>
+          <button class="btn-sm" style="background: var(--danger); color: #fff; flex:1;" onclick="cancelActiveOrder()">✖ Bekor qilish</button>
+        </div>
+      </div>
+
+      <!-- ROUTE INPUTS -->
+      <div class="route-box">
+        <div class="route-row">
+          <div class="pin-dot pin-a"></div>
+          <input type="text" class="route-input" id="fromInput" placeholder="Qayerdan? (Masalan: Marg'ilon dehqon bozori)" oninput="recalculateRoute()">
+          <button class="route-clear" onclick="clearField('fromInput')">✕</button>
+        </div>
+        <div class="route-row">
+          <div class="pin-dot pin-b"></div>
+          <input type="text" class="route-input" id="toInput" placeholder="Qayerga? (Masalan: Farg'ona yo'li / Atlas)" oninput="recalculateRoute()">
+          <button class="route-clear" onclick="clearField('toInput')">✕</button>
+        </div>
+      </div>
+
+      <!-- QUICK PLACES IN MARG'ILON -->
+      <div class="quick-places">
+        <button class="place-chip" onclick="setQuickPlace('Marg\'ilon dehqon bozori', 40.4715, 71.7210)">🛒 Dehqon bozori</button>
+        <button class="place-chip" onclick="setQuickPlace('Marg\'ilon vokzali', 40.4492, 71.7375)">🚆 Vokzal</button>
+        <button class="place-chip" onclick="setQuickPlace('TRZ / Ipak fabrikasi', 40.4650, 71.7310)">🏭 Ipak fabrikasi</button>
+        <button class="place-chip" onclick="setQuickPlace('Markaziy shifoxona', 40.4780, 71.7180)">🏥 Shifoxona</button>
+        <button class="place-chip" onclick="setQuickPlace('Yangi Marg\'ilon', 40.4350, 71.7150)">🏙 Yangi Marg'ilon</button>
+        <button class="place-chip" onclick="setQuickPlace('Farg\'ona markazi', 40.3842, 71.7843)">📍 Farg'ona</button>
+      </div>
+
+      <!-- DISTANCE & TIME ESTIMATE -->
+      <div class="trip-summary">
+        <div class="trip-stat">📏 Masofa: <span id="estDistance">3.2 km</span></div>
+        <div class="trip-stat">⏱ Vaqt: <span id="estDuration">~7 daqiqa</span></div>
+        <div class="trip-stat" id="discountBadge" style="color: #10b981; display: none;">🏷 -20% chegirma</div>
+      </div>
+
+      <!-- 5 TARIFFS CAROUSEL -->
+      <div class="tariff-scroll" id="tariffList">
+        <div class="tariff-item" onclick="selectTariff(this, 'Start', 1500, 5000)">
+          <div class="tariff-emoji">🚙</div>
+          <div class="tariff-title">Start</div>
+          <div class="tariff-cost" id="price-Start">9 000 so'm</div>
+          <div class="tariff-eta">3 daqiqa</div>
+        </div>
+        <div class="tariff-item selected" onclick="selectTariff(this, 'Ekonom', 2000, 6000)">
+          <div class="tariff-emoji">🚕</div>
+          <div class="tariff-title">Ekonom</div>
+          <div class="tariff-cost" id="price-Ekonom">12 000 so'm</div>
+          <div class="tariff-eta">2 daqiqa</div>
+        </div>
+        <div class="tariff-item" onclick="selectTariff(this, 'Komfort', 2800, 9000)">
+          <div class="tariff-emoji">🚘</div>
+          <div class="tariff-title">Komfort</div>
+          <div class="tariff-cost" id="price-Komfort">18 000 so'm</div>
+          <div class="tariff-eta">4 daqiqa</div>
+        </div>
+        <div class="tariff-item" onclick="selectTariff(this, 'Biznes', 4000, 12000)">
+          <div class="tariff-emoji">🖤</div>
+          <div class="tariff-title">Biznes</div>
+          <div class="tariff-cost" id="price-Biznes">25 000 so'm</div>
+          <div class="tariff-eta">6 daqiqa</div>
+        </div>
+        <div class="tariff-item" onclick="selectTariff(this, 'Dostavka', 2200, 7000)">
+          <div class="tariff-emoji">📦</div>
+          <div class="tariff-title">Dostavka</div>
+          <div class="tariff-cost" id="price-Dostavka">14 000 so'm</div>
+          <div class="tariff-eta">5 daqiqa</div>
+        </div>
+      </div>
+
+      <!-- PHONE & PAYMENT -->
+      <div class="extra-grid">
+        <div class="mini-box">
+          <span>📞</span>
+          <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67">
+        </div>
+        <div class="mini-box">
+          <span>💳</span>
+          <select id="paymentMethod">
+            <option value="Naqd pul">💵 Naqd pul</option>
+            <option value="Click / Payme">💳 Karta (Click/Payme)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- PROMO CODE -->
+      <div class="promo-row">
+        <input type="text" class="promo-input" id="promoInput" placeholder="Promo-kod (masalan: MARGILON)">
+        <button class="promo-btn" onclick="applyPromoCode()">Qo'llash</button>
+      </div>
+
+      <!-- SUBMIT BUTTON -->
+      <button class="cta-btn" onclick="submitTaxiOrder()">
+        <span>🚕 Taksi chaqirish</span>
+        <span id="finalBtnPrice">• 12 000 so'm</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 2: PASSENGER HISTORY -->
+  <div id="passengerHistoryTab" style="display: none; padding: 16px;">
+    <h3 style="margin-bottom: 12px;">📜 Mening safarlarim tarixi</h3>
+    <div id="passengerHistoryList">
+      <p style="color: var(--text-secondary); font-size: 14px;">Hozircha yakunlangan safarlar yo'q.</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- RATING MODAL -->
+<div class="modal-backdrop" id="ratingModal">
+  <div class="modal-card">
+    <div style="font-size: 40px; margin-bottom: 8px;">🎉</div>
+    <h3>Manzilga yetib keldingiz!</h3>
+    <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Haydovchi xizmatini baholang:</p>
+    <div class="stars-row" id="starContainer">
+      <span onclick="setRating(1)">⭐</span>
+      <span onclick="setRating(2)">⭐</span>
+      <span onclick="setRating(3)">⭐</span>
+      <span onclick="setRating(4)">⭐</span>
+      <span onclick="setRating(5)">⭐</span>
+    </div>
+    <input type="text" id="ratingComment" class="promo-input" style="width:100%; text-transform:none; margin-bottom:12px;" placeholder="Izoh qoldiring (ixtiyoriy)...">
+    <button class="cta-btn" onclick="submitRating()">Bahoni yuborish</button>
+  </div>
 </div>
+<body>
+
+<!-- TOP NAVBAR -->
+<header class="navbar">
+  <div class="brand">
+    <div class="brand-icon">🚕</div>
+    <div>
+      <div class="brand-text">Yo'l-Yo'lakay <span class="brand-badge">PRO</span></div>
+      <div style="font-size: 11px; color: #9ca3af;">Marg'ilon & Vodiy</div>
+    </div>
+  </div>
+  <div class="nav-controls">
+    <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="Tungi/Kunduzgi rejim">🌙</button>
+    <div class="role-tabs">
+      <button class="role-btn active" id="tabPassenger" onclick="switchRole('passenger')">Yo'lovchi</button>
+      <button class="role-btn" id="tabDriver" onclick="switchRole('driver')">Haydovchi</button>
+    </div>
+  </div>
+</header>
+
+<!-- SUB NAVIGATION -->
+<nav class="sub-nav" id="passengerSubNav">
+  <button class="sub-tab active" id="subOrderBtn" onclick="switchPassengerTab('order')">🚖 Taksi chaqirish</button>
+  <button class="sub-tab" id="subHistoryBtn" onclick="switchPassengerTab('history')">📜 Safarlar tarixi</button>
+  <button class="sub-tab" onclick="openAdminPrompt()">🔐 Admin</button>
+</nav>
+
+<!-- ================= PASSENGER SECTION ================= -->
+<main id="passengerMain">
+
+  <!-- TAB 1: ORDER & MAP -->
+  <div id="passengerOrderTab">
+    <div class="map-wrapper">
+      <div class="map-hint" id="mapHintText">📍 Xaritaga bosib manzilni tanlang</div>
+      <div id="map"></div>
+      <div class="map-overlay-btns">
+        <button class="map-action-btn" onclick="locateUser()" title="Mening joylashuvim">🎯</button>
+        <button class="map-action-btn" onclick="swapLocations()" title="Manzillarni almashtirish">⇅</button>
+      </div>
+    </div>
+
+    <div class="bottom-panel">
+      <div class="sheet-handle"></div>
+
+      <!-- ACTIVE RIDE LIVE TRACKER -->
+      <div class="active-ride-card" id="activeRideCard">
+        <div class="pulse-badge">
+          <div class="pulse-dot"></div>
+          <span id="liveStatusText">Haydovchi qidirilmoqda...</span>
+        </div>
+        <div id="liveDriverInfo" style="font-size: 14px; margin-bottom: 10px; line-height: 1.5;"></div>
+        <div style="display: flex; gap: 8px;">
+          <a href="#" id="liveCallDriverBtn" class="btn-sm btn-call" style="flex:1; display:none;">📞 Haydovchiga qo'ng'iroq</a>
+          <button class="btn-sm" style="background: var(--danger); color: #fff; flex:1;" onclick="cancelActiveOrder()">✖ Bekor qilish</button>
+        </div>
+      </div>
+
+      <!-- ROUTE INPUTS -->
+      <div class="route-box">
+        <div class="route-row">
+          <div class="pin-dot pin-a"></div>
+          <input type="text" class="route-input" id="fromInput" placeholder="Qayerdan? (Masalan: Marg'ilon dehqon bozori)" oninput="recalculateRoute()">
+          <button class="route-clear" onclick="clearField('fromInput')">✕</button>
+        </div>
+        <div class="route-row">
+          <div class="pin-dot pin-b"></div>
+          <input type="text" class="route-input" id="toInput" placeholder="Qayerga? (Masalan: Farg'ona yo'li / Atlas)" oninput="recalculateRoute()">
+          <button class="route-clear" onclick="clearField('toInput')">✕</button>
+        </div>
+      </div>
+
+      <!-- QUICK PLACES IN MARG'ILON -->
+      <div class="quick-places">
+        <button class="place-chip" onclick="setQuickPlace('Marg\'ilon dehqon bozori', 40.4715, 71.7210)">🛒 Dehqon bozori</button>
+        <button class="place-chip" onclick="setQuickPlace('Marg\'ilon vokzali', 40.4492, 71.7375)">🚆 Vokzal</button>
+        <button class="place-chip" onclick="setQuickPlace('TRZ / Ipak fabrikasi', 40.4650, 71.7310)">🏭 Ipak fabrikasi</button>
+        <button class="place-chip" onclick="setQuickPlace('Markaziy shifoxona', 40.4780, 71.7180)">🏥 Shifoxona</button>
+        <button class="place-chip" onclick="setQuickPlace('Yangi Marg\'ilon', 40.4350, 71.7150)">🏙 Yangi Marg'ilon</button>
+        <button class="place-chip" onclick="setQuickPlace('Farg\'ona markazi', 40.3842, 71.7843)">📍 Farg'ona</button>
+      </div>
+
+      <!-- DISTANCE & TIME ESTIMATE -->
+      <div class="trip-summary">
+        <div class="trip-stat">📏 Masofa: <span id="estDistance">3.2 km</span></div>
+        <div class="trip-stat">⏱ Vaqt: <span id="estDuration">~7 daqiqa</span></div>
+        <div class="trip-stat" id="discountBadge" style="color: #10b981; display: none;">🏷 -20% chegirma</div>
+      </div>
+
+      <!-- 5 TARIFFS CAROUSEL -->
+      <div class="tariff-scroll" id="tariffList">
+        <div class="tariff-item" onclick="selectTariff(this, 'Start', 1500, 5000)">
+          <div class="tariff-emoji">🚙</div>
+          <div class="tariff-title">Start</div>
+          <div class="tariff-cost" id="price-Start">9 000 so'm</div>
+          <div class="tariff-eta">3 daqiqa</div>
+        </div>
+        <div class="tariff-item selected" onclick="selectTariff(this, 'Ekonom', 2000, 6000)">
+          <div class="tariff-emoji">🚕</div>
+          <div class="tariff-title">Ekonom</div>
+          <div class="tariff-cost" id="price-Ekonom">12 000 so'm</div>
+          <div class="tariff-eta">2 daqiqa</div>
+        </div>
+        <div class="tariff-item" onclick="selectTariff(this, 'Komfort', 2800, 9000)">
+          <div class="tariff-emoji">🚘</div>
+          <div class="tariff-title">Komfort</div>
+          <div class="tariff-cost" id="price-Komfort">18 000 so'm</div>
+          <div class="tariff-eta">4 daqiqa</div>
+        </div>
+        <div class="tariff-item" onclick="selectTariff(this, 'Biznes', 4000, 12000)">
+          <div class="tariff-emoji">🖤</div>
+          <div class="tariff-title">Biznes</div>
+          <div class="tariff-cost" id="price-Biznes">25 000 so'm</div>
+          <div class="tariff-eta">6 daqiqa</div>
+        </div>
+        <div class="tariff-item" onclick="selectTariff(this, 'Dostavka', 2200, 7000)">
+          <div class="tariff-emoji">📦</div>
+          <div class="tariff-title">Dostavka</div>
+          <div class="tariff-cost" id="price-Dostavka">14 000 so'm</div>
+          <div class="tariff-eta">5 daqiqa</div>
+        </div>
+      </div>
+
+      <!-- PHONE & PAYMENT -->
+      <div class="extra-grid">
+        <div class="mini-box">
+          <span>📞</span>
+          <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67">
+        </div>
+        <div class="mini-box">
+          <span>💳</span>
+          <select id="paymentMethod">
+            <option value="Naqd pul">💵 Naqd pul</option>
+            <option value="Click / Payme">💳 Karta (Click/Payme)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- PROMO CODE -->
+      <div class="promo-row">
+        <input type="text" class="promo-input" id="promoInput" placeholder="Promo-kod (masalan: MARGILON)">
+        <button class="promo-btn" onclick="applyPromoCode()">Qo'llash</button>
+      </div>
+
+      <!-- SUBMIT BUTTON -->
+      <button class="cta-btn" onclick="submitTaxiOrder()">
+        <span>🚕 Taksi chaqirish</span>
+        <span id="finalBtnPrice">• 12 000 so'm</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 2: PASSENGER HISTORY -->
+  <div id="passengerHistoryTab" style="display: none; padding: 16px;">
+    <h3 style="margin-bottom: 12px;">📜 Mening safarlarim tarixi</h3>
+    <div id="passengerHistoryList">
+      <p style="color: var(--text-secondary); font-size: 14px;">Hozircha yakunlangan safarlar yo'q.</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- RATING MODAL -->
+<div class="modal-backdrop" id="ratingModal">
+  <div class="modal-card">
+    <div style="font-size: 40px; margin-bottom: 8px;">🎉</div>
+    <h3>Manzilga yetib keldingiz!</h3>
+    <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Haydovchi xizmatini baholang:</p>
+    <div class="stars-row" id="starContainer">
+      <span onclick="setRating(1)">⭐</span>
+      <span onclick="setRating(2)">⭐</span>
+      <span onclick="setRating(3)">⭐</span>
+      <span onclick="setRating(4)">⭐</span>
+      <span onclick="setRating(5)">⭐</span>
+    </div>
+    <input type="text" id="ratingComment" class="promo-input" style="width:100%; text-transform:none; margin-bottom:12px;" placeholder="Izoh qoldiring (ixtiyoriy)...">
+    <button class="cta-btn" onclick="submitRating()">Bahoni yuborish</button>
+  </div>
 </div>
-<div id="p-view" style="display:flex;flex-direction:column;flex:1">
-<div class="map-area">
-<div class="road-v"></div><div class="road-h"></div>
-<div class="user-pin">Siz shu yerdasiz</div>
-<div class="car" style="top:18%;left:47%">🚕</div>
-<div class="car" style="top:44%;left:12%">🚖</div>
-<div class="car" style="top:44%;left:76%">🚗</div>
-</div>
-<div class="sheet">
-<div class="inp"><div class="dot" style="background:#10b981"></div><input id="f-in" placeholder="Qayerdan? (Masalan: Markaziy bozor)"></div>
-<div class="inp"><div class="dot" style="background:#ef4444"></div><input id="t-in" placeholder="Qayerga? (Masalan: Vokzal)"></div>
-<div class="inp"><div class="dot" style="background:#3b82f6"></div><input id="p-in" type="tel" placeholder="Telefon: +998 90 123 45 67"></div>
-<div class="tariffs">
-<div class="t-card sel" onclick="selT(this,'Ekonom','10 000 so\'m')"><div>🚗</div><b>Ekonom</b><div style="font-size:12px;color:#64748b">10 000 so'm</div></div>
-<div class="t-card" onclick="selT(this,'Komfort','15 000 so\'m')"><div>🚙</div><b>Komfort</b><div style="font-size:12px;color:#64748b">15 000 so'm</div></div>
-<div class="t-card" onclick="selT(this,'Dostavka','12 000 so\'m')"><div>📦</div><b>Dostavka</b><div style="font-size:12px;color:#64748b">12 000 so'm</div></div>
-</div>
-<button class="btn" onclick="send()">🚕 Taksi chaqirish</button>
-</div>
-</div>
-<div id="d-view"><h3 style="margin-bottom:12px">📋 Buyurtmalar ro'yxati</h3><div id="list">Yuklanmoqda...</div></div>
 <script>
-const CFG={
-  apiKey:"AIzaSyD34N1dKDgCgj4cmJPjLxTwBhqUn7NKwCM",
-  databaseURL:atob("aHR0cHM6Ly9ib2J1ci04NDI4Ny1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20=")
+const FIREBASE_CFG = {
+  apiKey: "AIzaSyD34N1dKDgCgj4cmJPjLxTwBhqUn7NKwCM",
+  databaseURL: atob("aHR0cHM6Ly9ib2J1ci04NDI4Ny1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20=")
 };
-let tar={n:'Ekonom',p:"10 000 so'm"},ref=null;
-const ld=s=>new Promise(r=>{const e=document.createElement('script');e.src=s;e.onload=r;document.head.appendChild(e)});
-(async()=>{
-  const u=atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==");
-  await ld(u+"firebase-app-compat.js");
-  await ld(u+"firebase-database-compat.js");
-  firebase.initializeApp(CFG);
-  ref=firebase.database().ref('orders');
-  ref.on('value',s=>{
-    const l=document.getElementById('list');l.innerHTML='';const d=s.val();
-    if(!d){l.innerHTML="Hozircha buyurtmalar yo'q.";return}
-    Object.entries(d).reverse().forEach(([id,o])=>{
-      const c=document.createElement('div');c.className='o-card';
-      c.innerHTML=`<p><b>📍 Qayerdan:</b> ${o.f}</p><p><b>🏁 Qayerga:</b> ${o.t}</p><p><b>📞 Tel:</b> <a href="tel:${o.p}">${o.p}</a></p><p><b>🚕 Tarif:</b> ${o.tr} (${o.pr})</p>`+(o.st==='yangi'?`<button class="acc-btn" onclick="acc('${id}')">✅ Qabul qilish</button>`:`<p style="color:green;font-weight:bold;margin-top:8px">✔ Qabul qilingan</p>`);
-      l.appendChild(c);
-    });
+
+let dbRef = null;
+let map = null;
+let markerA = null;
+let markerB = null;
+let routeLine = null;
+let carMarkers = [];
+
+let pointA = { lat: 40.4715, lng: 71.7210, name: "Marg'ilon dehqon bozori" };
+let pointB = { lat: 40.4492, lng: 71.7375, name: "Marg'ilon vokzali" };
+let clickStep = 'A';
+
+let currentDistanceKm = 3.2;
+let currentDurationMin = 7;
+let selectedTariff = { name: 'Ekonom', perKm: 2000, base: 6000 };
+let promoDiscount = 0;
+let activeOrderId = localStorage.getItem('yy_active_order') || null;
+let allOrdersCache = {};
+let driverFilter = 'yangi';
+let isDriverOnline = true;
+let selectedRating = 5;
+
+const loadExtScript = (src) => new Promise((resolve) => {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = resolve;
+  document.head.appendChild(s);
+});
+
+(async function bootApp() {
+  await loadExtScript(atob("aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuanM="));
+  initMap();
+
+  const fbBase = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==");
+  await loadExtScript(fbBase + "firebase-app-compat.js");
+  await loadExtScript(fbBase + "firebase-database-compat.js");
+
+  firebase.initializeApp(FIREBASE_CFG);
+  dbRef = firebase.database().ref('orders');
+
+  loadDriverProfile();
+
+  dbRef.on('value', (snapshot) => {
+    allOrdersCache = snapshot.val() || {};
+    syncLivePassengerTracker();
+    renderDriverOrders();
+    renderAdminPanel();
+    renderPassengerHistory();
   });
 })();
-function selT(e,n,p){document.querySelectorAll('.t-card').forEach(c=>c.classList.remove('sel'));e.classList.add('sel');tar={n,p}}
-function sw(m){document.getElementById('p-view').style.display=m==='p'?'flex':'none';document.getElementById('d-view').style.display=m==='d'?'block':'none';document.getElementById('b-p').classList.toggle('active',m==='p');document.getElementById('b-d').classList.toggle('active',m==='d')}
-function send(){
-  const f=document.getElementById('f-in').value.trim(),t=document.getElementById('t-in').value.trim(),p=document.getElementById('p-in').value.trim();
-  if(!f||!t||!p)return alert("Barcha maydonlarni to'ldiring!");
-  if(!ref)return alert("Internet sekin, 2 soniya kutib qayta bosing...");
-  ref.push({f,t,p,tr:tar.n,pr:tar.p,st:'yangi'}).then(()=>{
-    alert("Buyurtma yuborildi!");
-    document.getElementById('f-in').value='';
-    document.getElementById('t-in').value='';
-  }).catch(e=>alert("Xato: "+e.message));
+
+function initMap() {
+  map = L.map('map', { zoomControl: false }).setView([40.4650, 71.7280], 13);
+  const tileUrl = atob("aHR0cHM6Ly97c30udGlsZS5vcGVuc3RyZWV0bWFwLm9yZy97en0ve3h9L3t5fS5wbmc=");
+  L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
+
+  const iconA = L.divIcon({
+    html: '<div style="background:#10b981;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);">A</div>',
+    className: '', iconSize:, iconAnchor: [14, 14]
+  });
+
+  const iconB = L.divIcon({
+    html: '<div style="background:#ef4444;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);">B</div>',
+    className: '', iconSize:, iconAnchor: [14, 14]
+  });
+
+  markerA = L.marker([pointA.lat, pointA.lng], { icon: iconA, draggable: true }).addTo(map);
+  markerB = L.marker([pointB.lat, pointB.lng], { icon: iconB, draggable: true }).addTo(map);
+
+  markerA.on('dragend', (e) => {
+    const pos = e.target.getLatLng();
+    pointA = { lat: pos.lat, lng: pos.lng, name: `Nuqta A (${pos.lat.toFixed(4)})` };
+    document.getElementById('fromInput').value = pointA.name;
+    drawRouteAndCalc();
+  });
+
+  markerB.on('dragend', (e) => {
+    const pos = e.target.getLatLng();
+    pointB = { lat: pos.lat, lng: pos.lng, name: `Nuqta B (${pos.lat.toFixed(4)})` };
+    document.getElementById('toInput').value = pointB.name;
+    drawRouteAndCalc();
+  });
+
+  map.on('click', (e) => {
+    if (clickStep === 'A') {
+      pointA = { lat: e.latlng.lat, lng: e.latlng.lng, name: `Xaritadan A (${e.latlng.lat.toFixed(4)})` };
+      markerA.setLatLng(e.latlng);
+      document.getElementById('fromInput').value = pointA.name;
+      document.getElementById('mapHintText').innerText = "📍 Endi boradigan B nuqtani bosing";
+      clickStep = 'B';
+    } else {
+      pointB = { lat: e.latlng.lat, lng: e.latlng.lng, name: `Xaritadan B (${e.latlng.lat.toFixed(4)})` };
+      markerB.setLatLng(e.latlng);
+      document.getElementById('toInput').value = pointB.name;
+      document.getElementById('mapHintText').innerText = "✅ Marshrut belgilandi";
+      clickStep = 'A';
+    }
+    drawRouteAndCalc();
+  });
+
+  spawnSimulatedCars();
+  drawRouteAndCalc();
 }
-function acc(id){ref&&ref.child(id).update({st:'ok'})}
+
+function spawnSimulatedCars() {
+  const carIcon = L.divIcon({
+    html: '<div style="font-size:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.3));">🚕</div>',
+    className: '', iconSize: [26, 26]
+  });
+  const coords = [[40.4730, 71.7240], [40.4610, 71.7320], [40.4550, 71.7190], [40.4760, 71.7150]];
+  carMarkers = coords.map(c => L.marker(c, { icon: carIcon }).addTo(map));
+
+  setInterval(() => {
+    carMarkers.forEach(m => {
+      const cur = m.getLatLng();
+      m.setLatLng([cur.lat + (Math.random() - 0.5) * 0.0015, cur.lng + (Math.random() - 0.5) * 0.0015]);
+    });
+  }, 3000);
+}
+
+function drawRouteAndCalc() {
+  if (!map) return;
+  if (routeLine) map.removeLayer(routeLine);
+
+  routeLine = L.polyline([[pointA.lat, pointA.lng], [pointB.lat, pointB.lng]], {
+    color: '#10b981', weight: 5, opacity: 0.85, dashArray: '8, 8'
+  }).addTo(map);
+
+  map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+
+  const R = 6371;
+  const dLat = (pointB.lat - pointA.lat) * Math.PI / 180;
+  const dLon = (pointB.lng - pointA.lng) * Math.PI / 180;
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(pointA.lat * Math.PI / 180) * Math.cos(pointB.lat * Math.PI / 180) *
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+  const rawKm = R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))) * 1.25;
+  currentDistanceKm = Math.max(1.2, parseFloat(rawKm.toFixed(1)));
+  currentDurationMin = Math.max(3, Math.round(currentDistanceKm * 2.1));
+
+  document.getElementById('estDistance').innerText = currentDistanceKm + " km";
+  document.getElementById('estDuration').innerText = "~" + currentDurationMin + " daqiqa";
+  updateAllTariffPrices();
+}
+
+function setQuickPlace(name, lat, lng) {
+  const fromEl = document.getElementById('fromInput');
+  const toEl = document.getElementById('toInput');
+  if (!fromEl.value.trim()) {
+    fromEl.value = name;
+    pointA = { lat, lng, name };
+    if (markerA) markerA.setLatLng([lat, lng]);
+  } else {
+    toEl.value = name;
+    pointB = { lat, lng, name };
+    if (markerB) markerB.setLatLng([lat, lng]);
+  }
+  drawRouteAndCalc();
+}
+
+function swapLocations() {
+  const f = document.getElementById('fromInput');
+  const t = document.getElementById('toInput');
+  const tempVal = f.value;
+  f.value = t.value;
+  t.value = tempVal;
+
+  const tempPt = { ...pointA };
+  pointA = { ...pointB };
+  pointB = tempPt;
+
+  if (markerA && markerB) {
+    markerA.setLatLng([pointA.lat, pointA.lng]);
+    markerB.setLatLng([pointB.lat, pointB.lng]);
+  }
+  drawRouteAndCalc();
+}
+
+function locateUser() {
+  if (!navigator.geolocation) return alert("GPS qo'llab-quvvatlanmaydi.");
+  document.getElementById('mapHintText').innerText = "📡 GPS aniqlanmoqda...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      pointA = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: "Mening GPS joylashuvim" };
+      document.getElementById('fromInput').value = pointA.name;
+      if (markerA) markerA.setLatLng([pointA.lat, pointA.lng]);
+      map.setView([pointA.lat, pointA.lng], 15);
+      document.getElementById('mapHintText').innerText = "✅ Joylashuvingiz aniqlandi";
+      drawRouteAndCalc();
+    },
+    () => {
+      alert("GPS ruxsati berilmagan. Marg'ilon markazi tanlandi.");
+      document.getElementById('mapHintText').innerText = "📍 Xaritaga bosib manzilni tanlang";
+    }
+  );
+}
+
+function clearField(id) {
+  document.getElementById(id).value = '';
+}
+
+function recalculateRoute() {
+  const f = document.getElementById('fromInput').value.trim();
+  const t = document.getElementById('toInput').value.trim();
+  if (f && t && f !== t) {
+    const pseudoKm = Math.max(1.8, Math.min(25, ((f.length + t.length) * 0.28)));
+    currentDistanceKm = parseFloat(pseudoKm.toFixed(1));
+    currentDurationMin = Math.round(currentDistanceKm * 2);
+    document.getElementById('estDistance').innerText = currentDistanceKm + " km";
+    document.getElementById('estDuration').innerText = "~" + currentDurationMin + " daqiqa";
+    updateAllTariffPrices();
+  }
+}
+
+const TARIFF_CONFIG = [
+  { name: 'Start', perKm: 1500, base: 5000 },
+  { name: 'Ekonom', perKm: 2000, base: 6000 },
+  { name: 'Komfort', perKm: 2800, base: 9000 },
+  { name: 'Biznes', perKm: 4000, base: 12000 },
+  { name: 'Dostavka', perKm: 2200, base: 7000 }
+];
+
+function calcPriceForTariff(t) {
+  let raw = t.base + (currentDistanceKm * t.perKm);
+  if (promoDiscount > 0) raw = raw * (1 - promoDiscount);
+  return Math.round(raw / 1000) * 1000;
+}
+
+function updateAllTariffPrices() {
+  TARIFF_CONFIG.forEach(t => {
+    const price = calcPriceForTariff(t);
+    const el = document.getElementById('price-' + t.name);
+    if (el) el.innerText = price.toLocaleString('ru-RU') + " so'm";
+  });
+  const activeCost = calcPriceForTariff(selectedTariff);
+  document.getElementById('finalBtnPrice').innerText = "• " + activeCost.toLocaleString('ru-RU') + " so'm";
+}
+
+function selectTariff(el, name, perKm, base) {
+  document.querySelectorAll('.tariff-item').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTariff = { name, perKm, base };
+  updateAllTariffPrices();
+}
+
+function applyPromoCode() {
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  if (code === 'MARGILON' || code === 'YANGI' || code === 'TAXI20') {
+    promoDiscount = 0.20;
+    document.getElementById('discountBadge').style.display = 'flex';
+    updateAllTariffPrices();
+    alert("🎉 Tabriklaymiz! 20% chegirma qo'llanildi.");
+  } else {
+    promoDiscount = 0;
+    document.getElementById('discountBadge').style.display = 'none';
+    updateAllTariffPrices();
+    alert("❌ Bunday promo-kod topilmadi. (Sinov uchun: MARGILON)");
+  }
+}
+// ================= ORDER SUBMISSION & LIVE TRACKER =================
+function submitTaxiOrder() {
+  const from = document.getElementById('fromInput').value.trim();
+  const to = document.getElementById('toInput').value.trim();
+  const phone = document.getElementById('phoneInput').value.trim();
+  const payment = document.getElementById('paymentMethod').value;
+
+  if (!from || !to) return alert("Iltimos, qayerdan va qayerga borishni kiriting!");
+  if (!phone) return alert("Iltimos, telefon raqamingizni kiriting!");
+  if (!dbRef) return alert("Baza ulanmoqda, 2 soniya kuting...");
+
+  const finalPrice = calcPriceForTariff(selectedTariff);
+  const newOrderRef = dbRef.push();
+
+  const orderData = {
+    from,
+    to,
+    phone,
+    payment,
+    tariff: selectedTariff.name,
+    price: finalPrice,
+    distance: currentDistanceKm,
+    status: 'yangi',
+    driverName: '',
+    driverPhone: '',
+    driverCar: '',
+    driverPlate: '',
+    rating: 0,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  };
+
+  newOrderRef.set(orderData).then(() => {
+    activeOrderId = newOrderRef.key;
+    localStorage.setItem('yy_active_order', activeOrderId);
+    alert("🚕 Buyurtmangiz yuborildi! Yaqin atrofdagi haydovchilar qidirilmoqda...");
+    syncLivePassengerTracker();
+  }).catch(err => alert("Xatolik: " + err.message));
+}
+
+function syncLivePassengerTracker() {
+  const card = document.getElementById('activeRideCard');
+  if (!activeOrderId || !allOrdersCache[activeOrderId]) {
+    card.style.display = 'none';
+    return;
+  }
+
+  const order = allOrdersCache[activeOrderId];
+  if (order.status === 'bekor_qilindi') {
+    card.style.display = 'none';
+    localStorage.removeItem('yy_active_order');
+    activeOrderId = null;
+    return;
+  }
+
+  if (order.status === 'yakunlandi') {
+    card.style.display = 'none';
+    if (!order.rating) {
+      document.getElementById('ratingModal').style.display = 'flex';
+    } else {
+      localStorage.removeItem('yy_active_order');
+      activeOrderId = null;
+    }
+    return;
+  }
+
+  card.style.display = 'block';
+  const statusEl = document.getElementById('liveStatusText');
+  const infoEl = document.getElementById('liveDriverInfo');
+  const callBtn = document.getElementById('liveCallDriverBtn');
+
+  if (order.status === 'yangi') {
+    statusEl.innerText = "Haydovchi qidirilmoqda...";
+    infoEl.innerHTML = `<b>Yo'nalish:</b> ${order.from} ➝ ${order.to}<br><b>Narxi:</b> ${order.price.toLocaleString('ru-RU')} so'm (${order.tariff})`;
+    callBtn.style.display = 'none';
+  } else if (order.status === 'qabul_qilindi') {
+    statusEl.innerText = "Haydovchi yo'lga chiqdi!";
+    infoEl.innerHTML = `<b>Haydovchi:</b> ${order.driverName || 'Haydovchi'}<br><b>Mashina:</b> ${order.driverCar || 'Taksi'} (${order.driverPlate || ''})`;
+    if (order.driverPhone) {
+      callBtn.href = "tel:" + order.driverPhone;
+      callBtn.style.display = 'block';
+    }
+  } else if (order.status === 'yetib_keldi') {
+    statusEl.innerText = "Haydovchi yetib keldi! Sizni kutmoqda";
+    infoEl.innerHTML = `<b>Mashina:</b> ${order.driverCar} <b>[${order.driverPlate}]</b><br>Chiqishingiz mumkin.`;
+  } else if (order.status === 'boshlandi') {
+    statusEl.innerText = "Safar davom etmoqda...";
+    infoEl.innerHTML = `<b>Manzil:</b> ${order.to}<br>Yo'lingiz bexatar bo'lsin!`;
+  }
+}
+
+function cancelActiveOrder() {
+  if (!activeOrderId || !dbRef) return;
+  if (confirm("Buyurtmani bekor qilmoqchimisiz?")) {
+    dbRef.child(activeOrderId).update({ status: 'bekor_qilindi' });
+    localStorage.removeItem('yy_active_order');
+    activeOrderId = null;
+    document.getElementById('activeRideCard').style.display = 'none';
+  }
+}
+
+// ================= RATING SYSTEM =================
+function setRating(stars) {
+  selectedRating = stars;
+  const spans = document.querySelectorAll('#starContainer span');
+  spans.forEach((s, idx) => {
+    s.style.opacity = idx < stars ? '1' : '0.3';
+  });
+}
+
+function submitRating() {
+  if (activeOrderId && dbRef) {
+    const comment = document.getElementById('ratingComment').value.trim();
+    dbRef.child(activeOrderId).update({ rating: selectedRating, comment });
+  }
+  document.getElementById('ratingModal').style.display = 'none';
+  localStorage.removeItem('yy_active_order');
+  activeOrderId = null;
+  alert("Rahmat! Bahoingiz qabul qilindi.");
+}
+
+// ================= DRIVER TERMINAL & SOUND ALERT =================
+let lastKnownNewCount = 0;
+
+function playNewOrderBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch (e) {}
+}
+
+function saveDriverProfile() {
+  const profile = {
+    name: document.getElementById('drvNameInput').value.trim(),
+    phone: document.getElementById('drvPhoneInput').value.trim(),
+    car: document.getElementById('drvCarInput').value.trim(),
+    plate: document.getElementById('drvPlateInput').value.trim().toUpperCase()
+  };
+  localStorage.setItem('yy_driver_profile', JSON.stringify(profile));
+  alert("✅ Haydovchi ma'lumotlari saqlandi!");
+}
+
+function loadDriverProfile() {
+  const saved = JSON.parse(localStorage.getItem('yy_driver_profile') || '{}');
+  if (saved.name) document.getElementById('drvNameInput').value = saved.name;
+  if (saved.phone) document.getElementById('drvPhoneInput').value = saved.phone;
+  if (saved.car) document.getElementById('drvCarInput').value = saved.car;
+  if (saved.plate) document.getElementById('drvPlateInput').value = saved.plate;
+}
+
+function toggleDriverOnline() {
+  isDriverOnline = !isDriverOnline;
+  const btn = document.getElementById('onlineStatusBtn');
+  if (isDriverOnline) {
+    btn.innerText = "● Liniyada (Online)";
+    btn.style.background = "#10b981";
+  } else {
+    btn.innerText = "○ Dam olishda (Offline)";
+    btn.style.background = "#6b7280";
+  }
+  renderDriverOrders();
+}
+
+function filterDriverOrders(statusType) {
+  driverFilter = statusType;
+  document.getElementById('drvTabNew').classList.toggle('active', statusType === 'yangi');
+  document.getElementById('drvTabActive').classList.toggle('active', statusType === 'jarayonda');
+  document.getElementById('drvTabDone').classList.toggle('active', statusType === 'yakunlandi');
+  renderDriverOrders();
+}
+
+function renderDriverOrders() {
+  const container = document.getElementById('driverOrdersContainer');
+  const entries = Object.entries(allOrdersCache).reverse();
+
+  let doneCount = 0;
+  let totalEarned = 0;
+  let newOrdersCount = 0;
+
+  entries.forEach(([, o]) => {
+    if (o.status === 'yakunlandi') {
+      doneCount++;
+      totalEarned += Number(o.price || 0);
+    }
+    if (o.status === 'yangi') newOrdersCount++;
+  });
+
+  if (newOrdersCount > lastKnownNewCount && isDriverOnline) {
+    playNewOrderBeep();
+  }
+  lastKnownNewCount = newOrdersCount;
+
+  document.getElementById('drvDoneCount').innerText = doneCount;
+  document.getElementById('drvTotalEarned').innerText = totalEarned.toLocaleString('ru-RU');
+
+  if (!isDriverOnline && driverFilter === 'yangi') {
+    container.innerHTML = `<p style="text-align:center;color:var(--text-secondary);padding:20px;">Buyurtmalarni ko'rish uchun <b>"Liniyada (Online)"</b> rejimini yoqing.</p>`;
+    return;
+  }
+
+  const filtered = entries.filter(([, o]) => {
+    if (driverFilter === 'yangi') return o.status === 'yangi';
+    if (driverFilter === 'jarayonda') return ['qabul_qilindi', 'yetib_keldi', 'boshlandi'].includes(o.status);
+    return o.status === 'yakunlandi';
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<p style="text-align:center;color:var(--text-secondary);padding:20px;">Bu bo'limda buyurtmalar yo'q.</p>`;
+    return;
+  }
+
+  container.innerHTML = '';
+  filtered.forEach(([id, o]) => {
+    const div = document.createElement('div');
+    div.className = 'order-ticket';
+
+    let actionButtons = '';
+    if (o.status === 'yangi') {
+      actionButtons = `
+        <button class="btn-sm btn-accept" onclick="driverAcceptOrder('${id}')">✅ Qabul qilish</button>
+        <a href="tel:${o.phone}" class="btn-sm btn-call">📞 Qo'ng'iroq</a>
+      `;
+    } else if (o.status === 'qabul_qilindi') {
+      actionButtons = `
+        <button class="btn-sm btn-accept" onclick="updateOrderStatus('${id}', 'yetib_keldi')">📍 Yetib keldim</button>
+        <a href="tel:${o.phone}" class="btn-sm btn-call">📞 Qo'ng'iroq</a>
+      `;
+    } else if (o.status === 'yetib_keldi') {
+      actionButtons = `
+        <button class="btn-sm btn-accept" onclick="updateOrderStatus('${id}', 'boshlandi')">🚀 Safarni boshlash</button>
+        <a href="tel:${o.phone}" class="btn-sm btn-call">📞 Qo'ng'iroq</a>
+      `;
+    } else if (o.status === 'boshlandi') {
+      actionButtons = `
+        <button class="btn-sm btn-finish" onclick="updateOrderStatus('${id}', 'yakunlandi')">🏁 Safarni yakunlash (${Number(o.price).toLocaleString('ru-RU')} so'm)</button>
+      `;
+    } else {
+      actionButtons = `<div style="grid-column:span 2;color:#10b981;font-weight:700;font-size:13px;">✔ Yakunlangan ${o.rating ? '• ' + o.rating + '⭐' : ''}</div>`;
+    }
+
+    div.innerHTML = `
+      <div class="ticket-header">
+        <span><b>${o.tariff}</b> • ${o.distance || 3} km • <small>${o.time || ''}</small></span>
+        <span class="ticket-price">${Number(o.price).toLocaleString('ru-RU')} so'm</span>
+      </div>
+      <p style="font-size:14px;margin-bottom:4px;">🟢 <b>Qayerdan:</b> ${o.from}</p>
+      <p style="font-size:14px;margin-bottom:6px;">🔴 <b>Qayerga:</b> ${o.to}</p>
+      <p style="font-size:13px;color:var(--text-secondary);">💳 ${o.payment || 'Naqd'} • 📞 ${o.phone}</p>
+      <div class="ticket-actions">${actionButtons}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function driverAcceptOrder(id) {
+function submitTaxiOrder() {
+  const from = document.getElementById('fromInput').value.trim();
+  const to = document.getElementById('toInput').value.trim();
+  const phone = document.getElementById('phoneInput').value.trim();
+  const payment = document.getElementById('paymentMethod').value;
+
+  if (!from || !to) return alert("Iltimos, qayerdan va qayerga borishni kiriting!");
+  if (!phone) return alert("Iltimos, telefon raqamingizni kiriting!");
+  if (!dbRef) return alert("Baza ulanmoqda, 2 soniya kuting...");
+
+  const finalPrice = calcPriceForTariff(selectedTariff);
+  const newOrderRef = dbRef.push();
+
+  const orderData = {
+    from, to, phone, payment,
+    tariff: selectedTariff.name,
+    price: finalPrice,
+    distance: currentDistanceKm,
+    status: 'yangi',
+    driverName: '', driverPhone: '', driverCar: '', driverPlate: '',
+    rating: 0,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  };
+
+  newOrderRef.set(orderData).then(() => {
+    activeOrderId = newOrderRef.key;
+    localStorage.setItem('yy_active_order', activeOrderId);
+    alert("🚕 Buyurtmangiz yuborildi! Yaqin atrofdagi haydovchilar qidirilmoqda...");
+    syncLivePassengerTracker();
+  }).catch(err => alert("Xatolik: " + err.message));
+}
+
+function syncLivePassengerTracker() {
+  const card = document.getElementById('activeRideCard');
+  if (!activeOrderId || !allOrdersCache[activeOrderId]) {
+    card.style.display = 'none';
+    return;
+  }
+
+  const order = allOrdersCache[activeOrderId];
+  if (order.status === 'bekor_qilindi') {
+    card.style.display = 'none';
+    localStorage.removeItem('yy_active_order');
+    activeOrderId = null;
+    return;
+  }
+
+  if (order.status === 'yakunlandi') {
+    card.style.display = 'none';
+    if (!order.rating) {
+      document.getElementById('ratingModal').style.display = 'flex';
+    } else {
+      localStorage.removeItem('yy_active_order');
+      activeOrderId = null;
+    }
+    return;
+  }
+
+  card.style.display = 'block';
+  const statusEl = document.getElementById('liveStatusText');
+  const infoEl = document.getElementById('liveDriverInfo');
+  const callBtn = document.getElementById('liveCallDriverBtn');
+
+  if (order.status === 'yangi') {
+    statusEl.innerText = "Haydovchi qidirilmoqda...";
+    infoEl.innerHTML = `<b>Yo'nalish:</b> ${order.from} ➝ ${order.to}<br><b>Narxi:</b> ${order.price.toLocaleString('ru-RU')} so'm (${order.tariff})`;
+    callBtn.style.display = 'none';
+  } else if (order.status === 'qabul_qilindi') {
+    statusEl.innerText = "Haydovchi yo'lga chiqdi!";
+    infoEl.innerHTML = `<b>Haydovchi:</b> ${order.driverName || 'Haydovchi'}<br><b>Mashina:</b> ${order.driverCar || 'Taksi'} (${order.driverPlate || ''})`;
+    if (order.driverPhone) {
+      callBtn.href = "tel:" + order.driverPhone;
+      callBtn.style.display = 'block';
+    }
+  } else if (order.status === 'yetib_keldi') {
+    statusEl.innerText = "Haydovchi yetib keldi! Sizni kutmoqda";
+    infoEl.innerHTML = `<b>Mashina:</b> ${order.driverCar} <b>[${order.driverPlate}]</b><br>Chiqishingiz mumkin.`;
+  } else if (order.status === 'boshlandi') {
+    statusEl.innerText = "Safar davom etmoqda...";
+    infoEl.innerHTML = `<b>Manzil:</b> ${order.to}<br>Yo'lingiz bexatar bo'lsin!`;
+  }
+}
+
+function cancelActiveOrder() {
+  if (!activeOrderId || !dbRef) return;
+  if (confirm("Buyurtmani bekor qilmoqchimisiz?")) {
+    dbRef.child(activeOrderId).update({ status: 'bekor_qilindi' });
+    localStorage.removeItem('yy_active_order');
+    activeOrderId = null;
+    document.getElementById('activeRideCard').style.display = 'none';
+  }
+}
+
+function setRating(stars) {
+  selectedRating = stars;
+  document.querySelectorAll('#starContainer span').forEach((s, idx) => {
+    s.style.opacity = idx < stars ? '1' : '0.3';
+  });
+}
+
+function submitRating() {
+  if (activeOrderId && dbRef) {
+    const comment = document.getElementById('ratingComment').value.trim();
+    dbRef.child(activeOrderId).update({ rating: selectedRating, comment });
+  }
+  document.getElementById('ratingModal').style.display = 'none';
+  localStorage.removeItem('yy_active_order');
+  activeOrderId = null;
+  alert("Rahmat! Bahoingiz qabul qilindi.");
+}
+
+let lastKnownNewCount = 0;
+function playNewOrderBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch (e) {}
+}
+function saveDriverProfile() {
+  const profile = {
+    name: document.getElementById('drvNameInput').value.trim(),
+    phone: document.getElementById('drvPhoneInput').value.trim(),
+    car: document.getElementById('drvCarInput').value.trim(),
+    plate: document.getElementById('drvPlateInput').value.trim().toUpperCase()
+  };
+  localStorage.setItem('yy_driver_profile', JSON.stringify(profile));
+  alert("✅ Haydovchi ma'lumotlari saqlandi!");
+}
+
+function loadDriverProfile() {
+  const saved = JSON.parse(localStorage.getItem('yy_driver_profile') || '{}');
+  if (saved.name) document.getElementById('drvNameInput').value = saved.name;
+  if (saved.phone) document.getElementById('drvPhoneInput').value = saved.phone;
+  if (saved.car) document.getElementById('drvCarInput').value = saved.car;
+  if (saved.plate) document.getElementById('drvPlateInput').value = saved.plate;
+}
+
+function toggleDriverOnline() {
+  isDriverOnline = !isDriverOnline;
+  const btn = document.getElementById('onlineStatusBtn');
+  btn.innerText = isDriverOnline ? "● Liniyada (Online)" : "○ Dam olishda (Offline)";
+  btn.style.background = isDriverOnline ? "#10b981" : "#6b7280";
+  renderDriverOrders();
+}
+
+function filterDriverOrders(statusType) {
+  driverFilter = statusType;
+  document.getElementById('drvTabNew').classList.toggle('active', statusType === 'yangi');
+  document.getElementById('drvTabActive').classList.toggle('active', statusType === 'jarayonda');
+  document.getElementById('drvTabDone').classList.toggle('active', statusType === 'yakunlandi');
+  renderDriverOrders();
+}
+
+function renderDriverOrders() {
+  const container = document.getElementById('driverOrdersContainer');
+  const entries = Object.entries(allOrdersCache).reverse();
+  let doneCount = 0, totalEarned = 0, newOrdersCount = 0;
+
+  entries.forEach(([, o]) => {
+    if (o.status === 'yakunlandi') { doneCount++; totalEarned += Number(o.price || 0); }
+    if (o.status === 'yangi') newOrdersCount++;
+  });
+
+  if (newOrdersCount > lastKnownNewCount && isDriverOnline) playNewOrderBeep();
+  lastKnownNewCount = newOrdersCount;
+
+  document.getElementById('drvDoneCount').innerText = doneCount;
+  document.getElementById('drvTotalEarned').innerText = totalEarned.toLocaleString('ru-RU');
+
+  if (!isDriverOnline && driverFilter === 'yangi') {
+    container.innerHTML = `<p style="text-align:center;color:var(--text-secondary);padding:20px;">Buyurtmalarni ko'rish uchun <b>"Liniyada (Online)"</b> rejimini yoqing.</p>`;
+    return;
+  }
+
+  const filtered = entries.filter(([, o]) => {
+    if (driverFilter === 'yangi') return o.status === 'yangi';
+    if (driverFilter === 'jarayonda') return ['qabul_qilindi', 'yetib_keldi', 'boshlandi'].includes(o.status);
+    return o.status === 'yakunlandi';
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<p style="text-align:center;color:var(--text-secondary);padding:20px;">Bu bo'limda buyurtmalar yo'q.</p>`;
+    return;
+  }
+
+  container.innerHTML = '';
+  filtered.forEach(([id, o]) => {
+    const div = document.createElement('div');
+    div.className = 'order-ticket';
+    let btns = '';
+    if (o.status === 'yangi') {
+      btns = `<button class="btn-sm btn-accept" onclick="driverAcceptOrder('${id}')">✅ Qabul qilish</button><a href="tel:${o.phone}" class="btn-sm btn-call">📞 Qo'ng'iroq</a>`;
+    } else if (o.status === 'qabul_qilindi') {
+      btns = `<button class="btn-sm btn-accept" onclick="updateOrderStatus('${id}', 'yetib_keldi')">📍 Yetib keldim</button><a href="tel:${o.phone}" class="btn-sm btn-call">📞 Qo'ng'iroq</a>`;
+    } else if (o.status === 'yetib_keldi') {
+      btns = `<button class="btn-sm btn-accept" onclick="updateOrderStatus('${id}', 'boshlandi')">🚀 Safarni boshlash</button><a href="tel:${o.phone}" class="btn-sm btn-call">📞 Qo'ng'iroq</a>`;
+    } else if (o.status === 'boshlandi') {
+      btns = `<button class="btn-sm btn-finish" onclick="updateOrderStatus('${id}', 'yakunlandi')">🏁 Safarni yakunlash (${Number(o.price).toLocaleString('ru-RU')} so'm)</button>`;
+    } else {
+      btns = `<div style="grid-column:span 2;color:#10b981;font-weight:700;font-size:13px;">✔ Yakunlangan ${o.rating ? '• ' + o.rating + '⭐' : ''}</div>`;
+    }
+    div.innerHTML = `
+      <div class="ticket-header"><span><b>${o.tariff}</b> • ${o.distance || 3} km • <small>${o.time || ''}</small></span><span class="ticket-price">${Number(o.price).toLocaleString('ru-RU')} so'm</span></div>
+      <p style="font-size:14px;margin-bottom:4px;">🟢 <b>Qayerdan:</b> ${o.from}</p>
+      <p style="font-size:14px;margin-bottom:6px;">🔴 <b>Qayerga:</b> ${o.to}</p>
+      <p style="font-size:13px;color:var(--text-secondary);">💳 ${o.payment || 'Naqd'} • 📞 ${o.phone}</p>
+      <div class="ticket-actions">${btns}</div>`;
+    container.appendChild(div);
+  });
+}
+
+function driverAcceptOrder(id) {
+  const saved = JSON.parse(localStorage.getItem('yy_driver_profile') || '{}');
+  if (!saved.name || !saved.plate) return alert("Avval yuqoridagi Haydovchi ma'lumotlari (Ism va Raqam)ni to'ldirib saqlang!");
+  dbRef.child(id).update({ status: 'qabul_qilindi', driverName: saved.name, driverPhone: saved.phone, driverCar: saved.car || 'Taksi', driverPlate: saved.plate });
+  filterDriverOrders('jarayonda');
+}
+
+function updateOrderStatus(id, st) { dbRef.child(id).update({ status: st }); }
+
+function switchRole(role) {
+  document.getElementById('passengerMain').style.display = role === 'passenger' ? 'block' : 'none';
+  document.getElementById('passengerSubNav').style.display = role === 'passenger' ? 'flex' : 'none';
+  document.getElementById('driverMain').style.display = role === 'driver' ? 'block' : 'none';
+  document.getElementById('adminMain').style.display = role === 'admin' ? 'block' : 'none';
+  document.getElementById('tabPassenger').classList.toggle('active', role === 'passenger');
+  document.getElementById('tabDriver').classList.toggle('active', role === 'driver');
+  if (role === 'passenger' && map) setTimeout(() => map.invalidateSize(), 200);
+}
+
+function switchPassengerTab(tab) {
+  document.getElementById('passengerOrderTab').style.display = tab === 'order' ? 'block' : 'none';
+  document.getElementById('passengerHistoryTab').style.display = tab === 'history' ? 'block' : 'none';
+  document.getElementById('subOrderBtn').classList.toggle('active', tab === 'order');
+  document.getElementById('subHistoryBtn').classList.toggle('active', tab === 'history');
+  if (tab === 'order' && map) setTimeout(() => map.invalidateSize(), 200);
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeToggle').innerText = isDark ? '🌙' : '☀️';
+}
+
+function renderPassengerHistory() {
+  const list = document.getElementById('passengerHistoryList');
+  const done = Object.values(allOrdersCache).filter(o => o.status === 'yakunlandi').reverse();
+  if (!done.length) { list.innerHTML = `<p style="color:var(--text-secondary);font-size:14px;">Hozircha yakunlangan safarlar yo'q.</p>`; return; }
+  list.innerHTML = done.map(o => `<div class="order-ticket"><div class="ticket-header"><b>${o.tariff} • ${o.time || ''}</b><span class="ticket-price">${Number(o.price).toLocaleString('ru-RU')} so'm</span></div><p style="font-size:13px;">🟢 ${o.from}</p><p style="font-size:13px;">🔴 ${o.to}</p></div>`).join('');
+}
+
+function openAdminPrompt() {
+  const pass = prompt("Admin parolini kiriting (Sinov paroli: 848):");
+  if (pass === '848' || pass === 'admin') switchRole('admin');
+  else if (pass !== null) alert("❌ Parol noto'g'ri!");
+}
+
+function renderAdminPanel() {
+  const entries = Object.entries(allOrdersCache).reverse();
+  let active = 0, turnover = 0;
+  entries.forEach(([, o]) => {
+    if (['yangi', 'qabul_qilindi', 'yetib_keldi', 'boshlandi'].includes(o.status)) active++;
+    if (o.status === 'yakunlandi') turnover += Number(o.price || 0);
+  });
+  document.getElementById('admTotalOrders').innerText = entries.length;
+  document.getElementById('admActiveOrders').innerText = active;
+  document.getElementById('admTotalTurnover').innerText = turnover.toLocaleString('ru-RU');
+  document.getElementById('adminOrdersList').innerHTML = entries.map(([, o]) => `<div class="order-ticket"><div class="ticket-header"><b>${o.status.toUpperCase()}</b> • ${o.tariff}<span class="ticket-price">${Number(o.price).toLocaleString('ru-RU')} so'm</span></div><p style="font-size:13px;">${o.from} ➝ ${o.to}</p><p style="font-size:12px;color:var(--text-secondary);">Yo'lovchi: ${o.phone} | Haydovchi: ${o.driverName || '—'}</p></div>`).join('');
+}
+
+function clearAllCompletedOrders() {
+  if (!dbRef) return;
+  if (confirm("Yakunlangan buyurtmalarni bazadan o'chirasizmi?")) {
+    Object.entries(allOrdersCache).forEach(([id, o]) => { if (o.status === 'yakunlandi' || o.status === 'bekor_qilindi') dbRef.child(id).remove(); });
+  }
+}
 </script>
 </body>
 </html>

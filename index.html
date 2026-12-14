@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f172a">
 <title>YO'L-YO'LAKAY PRO — Marg'ilon</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -62,6 +63,19 @@ html,body{height:100%;width:100%;overflow:hidden;background:#090d16;color:#0f172
 </div>
 <div id="dView"><h4 style="margin-bottom:12px;color:#475569">FAOL BUYURTMALAR</h4><div id="list">Yuklanmoqda...</div></div>
 <script>
+(function setupPWA(){
+  const c=document.createElement('canvas');c.width=512;c.height=512;
+  const x=c.getContext('2d');
+  x.fillStyle='#0f172a';x.fillRect(0,0,512,512);
+  x.fillStyle='#ffcc00';x.beginPath();x.roundRect(56,160,400,192,40);x.fill();
+  x.fillStyle='#0f172a';x.font='900 108px sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('TAXI',256,262);
+  const pngUrl=c.toDataURL('image/png');
+  const ico=document.createElement('link');ico.rel='apple-touch-icon';ico.href=pngUrl;document.head.appendChild(ico);
+  const fav=document.createElement('link');fav.rel='icon';fav.type='image/png';fav.href=pngUrl;document.head.appendChild(fav);
+  const manifest={name:"Yo'l-Yo'lakay PRO",short_name:"Yo'l-Yo'lakay",start_url:location.href,display:"standalone",background_color:"#090d16",theme_color:"#0f172a",icons:[{src:pngUrl,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+  const mLink=document.createElement('link');mLink.rel='manifest';mLink.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'}));document.head.appendChild(mLink);
+})();
 const addCSS=u=>{const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l)};
 const addJS=u=>new Promise(r=>{const s=document.createElement('script');s.src=u;s.onload=r;document.body.appendChild(s)});
 let map,mA,mB,ln,db,tr='Start',bs=4000,rt=1200,km=0,tot=4000,drv=false;

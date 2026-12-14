@@ -1,168 +1,547 @@
 <!DOCTYPE html>
 <html lang="uz" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Yo'l-Yo'lakay PRO — Marg'ilon</title>
-<style>
-:root{--bg:#e5e7eb;--card:#fff;--in:#f3f4f6;--txt:#111827;--sub:#6b7280;--acc:#ffcc00;--grn:#16a34a;--brd:#d1d5db;--road:#fff;--park:#bbf7d0}
-[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--in:#334155;--txt:#f8fafc;--sub:#94a3b8;--brd:#475569;--road:#334155;--park:#064e3b}
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-body,html{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--txt)}
-#mapCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;cursor:crosshair}
-.top{position:fixed;top:12px;left:12px;right:12px;z-index:10;display:flex;justify-content:space-between}
-.pill{background:var(--card);color:var(--txt);border:1px solid var(--brd);padding:10px 14px;border-radius:14px;font-size:14px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.15);cursor:pointer}
-.role{background:#111827;color:var(--acc);border:none}
-.role.drv{background:var(--grn);color:#fff}
-.bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:11}
-.bg.open{display:block}
-.drw{position:fixed;top:0;left:-280px;width:270px;height:100%;background:var(--card);z-index:12;padding:22px 16px;transition:.3s;display:flex;flex-direction:column;justify-content:space-between}
-.drw.open{left:0}
-.item{padding:12px 10px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;margin-bottom:4px}
-.item:hover{background:var(--in)}
-.panel{position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--card);padding:14px 16px 18px;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.15);border-top:1px solid var(--brd)}
-.row{display:flex;gap:8px;margin-bottom:8px}
-.fld{width:100%;padding:11px 13px;border:1.5px solid var(--brd);border-radius:12px;font-size:14px;background:var(--in);color:var(--txt);outline:none}
-.ibtn{padding:0 14px;background:var(--in);border:1.5px solid var(--brd);border-radius:12px;font-size:18px;cursor:pointer}
-.tfs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.tc{padding:9px 4px;border:2px solid var(--brd);border-radius:12px;text-align:center;cursor:pointer;background:var(--in)}
-.tc.act{border-color:var(--acc);background:rgba(255,204,0,.18)}
-.meta{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:10px;padding:8px 12px;background:var(--in);border-radius:10px}
-.go{width:100%;padding:14px;background:var(--acc);color:#111827;border:none;border-radius:13px;font-size:16px;font-weight:800;cursor:pointer}
-#dBox{display:none;position:fixed;inset:0;background:var(--bg);z-index:9;padding:70px 14px 20px;overflow-y:auto}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border-left:5px solid var(--acc);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:14px}
-.ok{width:100%;padding:11px;background:var(--grn);color:#fff;border:none;border-radius:10px;font-weight:700;margin-top:8px;cursor:pointer}
-</style>
-</head>
-<body>
-<div class="top">
-  <button class="pill" onclick="tgD()">☰ Yo'l-Yo'lakay</button>
-  <button class="pill role" id="rBtn" onclick="swR()">🚕 Yo‘lovchi</button>
-</div>
-<div class="bg" id="bg" onclick="tgD()"></div>
-<div class="drw" id="drw">
-  <div>
-    <h3>Yo'l-Yo'lakay PRO</h3>
-    <p style="font-size:12px;color:var(--sub);margin-bottom:16px">Marg‘ilon — Farg‘ona</p>
-    <div class="item" onclick="qSet('Marg‘ilon, Markaz','Farg‘ona, Markaz',12.5)"><span>📍 Marg‘ilon → Farg‘ona</span><small>12.5 km</small></div>
-    <div class="item" onclick="qSet('Yangi Marg‘ilon','Marg‘ilon Vokzal',4.2)"><span>🚉 Yangi Marg‘ilon → Vokzal</span><small>4.2 km</small></div>
-    <div class="item" onclick="qSet('Marg‘ilon Bozor','Toshloq Markaz',8.0)"><span>🛒 Bozor → Toshloq</span><small>8 km</small></div>
-    <div class="item" onclick="tgT()"><span>🌓 Tungi / Kunduzgi rejim</span><span id="tIc">🌙</span></div>
-  </div>
-  <div class="item" onclick="tgD()" style="justify-content:center;background:var(--in)">Yopish</div>
-</div>
-<canvas id="mapCanvas"></canvas>
-<div class="panel" id="pBox">
-  <div style="text-align:center;font-size:12px;color:var(--sub);margin-bottom:8px">Manzilni tanlash uchun xaritaga bosing</div>
-  <div class="row"><input class="fld" id="fIn" value="Marg‘ilon, Markaz"><button class="ibtn" onclick="gps()">📍</button></div>
-  <div class="row"><input class="fld" id="tIn" placeholder="Qayerga borasiz?"></div>
-  <div class="row"><input class="fld" id="pIn" type="tel" placeholder="Telefon: +998 90 123 45 67"></div>
-  <div class="tfs">
-    <div class="tc act" onclick="pkT(this,'Yo‘l-yo‘lakay',3000,1000)"><b>Yo‘l-yo‘lakay</b><br><small id="p1">3 000 so‘m</small></div>
-    <div class="tc" onclick="pkT(this,'Ekonom',5000,1500)"><b>Ekonom</b><br><small id="p2">5 000 so‘m</small></div>
-    <div class="tc" onclick="pkT(this,'Komfort',8000,2000)"><b>Komfort</b><br><small id="p3">8 000 so‘m</small></div>
-  </div>
-  <div class="meta"><span id="dTxt">📏 Masofa: 0 km</span><span id="totTxt">💰 Jami: 3 000 so‘m</span></div>
-  <button class="go" onclick="send()">Taksi chaqirish</button>
-</div>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#090d16">
+  <title>YO'L-YO'LAKAY PRO — Marg'ilon Premium Taksi</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --bg-input: #f1f5f9;
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --border: #e2e8f0;
+      --gold: #ffcc00;
+      --gold-deep: #eab308;
+      --dark-vip: #0f172a;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --red: #ef4444;
+      --shadow-xl: 0 16px 40px rgba(15, 23, 42, 0.18);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
 
-<div id="dBox">
-  <h3 style="margin-bottom:12px">📋 Faol buyurtmalar</h3>
-  <div id="list"></div>
-</div>
+    [data-theme="dark"] {
+      --bg-page: #090d16;
+      --bg-card: #131b2e;
+      --bg-soft: #1e293b;
+      --bg-input: #1e293b;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --border: #334155;
+      --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.6);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
 
-<script>
-const cvs=document.getElementById('mapCanvas'),ctx=cvs.getContext('2d');
-let ptA={x:0.5,y:0.42},ptB=null,tr='Yo‘l-yo‘lakay',bs=3000,rt=1000,km=0,tot=3000,drv=false;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-function drawMap(){
-  cvs.width=window.innerWidth;cvs.height=window.innerHeight;
-  const w=cvs.width,h=cvs.height,dark=document.documentElement.getAttribute('data-theme')==='dark';
-  ctx.fillStyle=dark?'#0f172a':'#e5e7eb';ctx.fillRect(0,0,w,h);
-  // Yashil hududlar
-  ctx.fillStyle=dark?'#064e3b':'#bbf7d0';
-  ctx.fillRect(w*0.12,h*0.18,w*0.22,h*0.16);
-  ctx.fillRect(w*0.65,h*0.25,w*0.2,h*0.18);
-  // Ko'chalar tarmog'i
-  ctx.strokeStyle=dark?'#334155':'#ffffff';ctx.lineWidth=10;
-  for(let i=1;i<5;i++){
-    ctx.beginPath();ctx.moveTo(0,h*(i*0.18));ctx.lineTo(w,h*(i*0.18));ctx.stroke();
-    ctx.beginPath();ctx.moveTo(w*(i*0.22),0);ctx.lineTo(w*(i*0.22),h);ctx.stroke();
-  }
-  // Joy nomlari
-  ctx.fillStyle=dark?'#94a3b8':'#4b5563';ctx.font='bold 12px sans-serif';
-  ctx.fillText("Marg‘ilon Markaz",w*0.42,h*0.35);
-  ctx.fillText("Yangi Marg‘ilon",w*0.14,h*0.25);
-  ctx.fillText("Vokzal yo‘li",w*0.67,h*0.33);
-  ctx.fillText("Farg‘ona yo‘nalishi →",w*0.62,h*0.53);
-  // Yo'nalish chizig'i
-  const ax=ptA.x*w,ay=ptA.y*h;
-  if(ptB){
-    const bx=ptB.x*w,by=ptB.y*h;
-    ctx.strokeStyle='#eab308';ctx.lineWidth=6;
-    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
-    // B nuqta
-    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(bx,by,10,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,4,0,Math.PI*2);ctx.fill();
-  }
-  // A nuqta (Mijoz)
-  ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(ax,ay,11,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ax,ay,4,0,Math.PI*2);ctx.fill();
-}
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
 
-window.addEventListener('resize',drawMap);
-cvs.addEventListener('click',e=>{
-  const r=cvs.getBoundingClientRect();
-  ptB={x:(e.clientX-r.left)/cvs.width,y:(e.clientY-r.top)/cvs.height};
-  const dx=(ptB.x-ptA.x)*15,dy=(ptB.y-ptA.y)*15;
-  km=Math.max(1.2,+(Math.hypot(dx,dy)).toFixed(1));
-  const lat=(40.4711+(ptB.y-0.5)*0.05).toFixed(4);
-  const lng=(71.7247+(ptB.x-0.5)*0.05).toFixed(4);
-  document.getElementById('tIn').value=`Marg‘ilon (${lat}, ${lng})`;
-  calc();drawMap();
-});
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
 
-function tgD(){document.getElementById('drw').classList.toggle('open');document.getElementById('bg').classList.toggle('open')}
-function tgT(){const h=document.documentElement,d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('tIc').innerText=d?'🌙':'☀️';drawMap()}
-function qSet(f,t,k){document.getElementById('fIn').value=f;document.getElementById('tIn').value=t;km=k;ptB={x:0.78,y:0.28};calc();drawMap();tgD()}
-function swR(){
-  drv=!drv;const b=document.getElementById('rBtn');
-  b.innerText=drv?"🚘 Haydovchi":"🚕 Yo‘lovchi";b.classList.toggle('drv',drv);
-  document.getElementById('dBox').style.display=drv?'block':'none';
-  document.getElementById('pBox').style.display=drv?'none':'block';
-  if(drv)renderOrders();else drawMap();
-}
-function gps(){
-  ptA={x:0.5,y:0.42};document.getElementById('fIn').value="Marg‘ilon, Markaz (GPS)";drawMap();
-}
-function pkT(el,n,b,r){document.querySelectorAll('.tc').forEach(x=>x.classList.remove('act'));el.classList.add('act');tr=n;bs=b;rt=r;calc()}
-function calc(){
-  document.getElementById('p1').innerText=Math.round(3000+km*1000).toLocaleString()+" so‘m";
-  document.getElementById('p2').innerText=Math.round(5000+km*1500).toLocaleString()+" so‘m";
-  document.getElementById('p3').innerText=Math.round(8000+km*2000).toLocaleString()+" so‘m";
-  tot=Math.round(bs+km*rt);
-  document.getElementById('dTxt').innerText=`📏 Masofa: ${km} km`;
-  document.getElementById('totTxt').innerText=`💰 Jami: ${tot.toLocaleString()} so‘m`;
-}
-function send(){
-  const f=document.getElementById('fIn').value,t=document.getElementById('tIn').value,p=document.getElementById('pIn').value;
-  if(!f||!t||!p)return alert("Hamma maydonni to‘ldiring!");
-  const arr=JSON.parse(localStorage.getItem('yy_orders')||'[]');
-  arr.unshift({id:Date.now(),f,t,p,tr,pr:tot.toLocaleString()+" so‘m",st:'yangi'});
-  localStorage.setItem('yy_orders',JSON.stringify(arr));
-  alert("Buyurtma qabul qilindi!");document.getElementById('tIn').value='';ptB=null;drawMap();
-}
-function renderOrders(){
-  const box=document.getElementById('list');
-  const arr=JSON.parse(localStorage.getItem('yy_orders')||'[]');
-  if(!arr.length){box.innerHTML="<p style='color:var(--sub)'>Hozircha buyurtmalar yo‘q. Yo‘lovchi rejimida buyurtma berib ko‘ring.</p>";return;}
-  box.innerHTML=arr.map(o=>`<div class="card"><b>📍 Qayerdan:</b> ${o.f}<br><b>🏁 Qayerga:</b> ${o.t}<br><b>📞 Tel:</b> <a href="tel:${o.p}">${o.p}</a><br><b>🚕 Tarif:</b> ${o.tr} — <b>${o.pr}</b>${o.st==='yangi'?`<button class="ok" onclick="take(${o.id})">✅ Qabul qilish</button>`:'<div style="color:#16a34a;font-weight:700;margin-top:6px">✔ Qabul qilingan</div>'}</div>`).join('');
-}
-function take(id){
-  const arr=JSON.parse(localStorage.getItem('yy_orders')||'[]').map(o=>o.id===id?{...o,st:'ok'}:o);
-  localStorage.setItem('yy_orders',JSON.stringify(arr));renderOrders();
-}
-drawMap();
-</script>
+    .top-header {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .top-header > * {
+      pointer-events: auto;
+    }
+
+    .brand-pill {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .brand-pill .badge-pro {
+      background: var(--gold);
+      color: #0f172a;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    .status-pill {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .role-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow-xl);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .role-btn.is-driver {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 1100;
+    }
+
+    .drawer-overlay.open {
+      display: block;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: -310px;
+      width: 295px;
+      height: 100%;
+      background: var(--bg-card);
+      z-index: 1101;
+      padding: 24px 18px;
+      transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+    }
+
+    .side-drawer.open {
+      left: 0;
+    }
+
+    .vip-header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      padding: 18px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 204, 0, 0.25);
+    }
+
+    .vip-header h3 {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .vip-header p {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .section-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-sub);
+      margin: 14px 0 6px 8px;
+    }
+
+    .drawer-link {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 3px;
+    }
+
+    .drawer-link:hover {
+      background: var(--bg-input);
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: var(--bg-card);
+      border-radius: 28px 28px 0 0;
+      padding: 10px 16px 20px;
+      box-shadow: 0 -12px 35px rgba(0, 0, 0, 0.2);
+      border-top: 1px solid var(--border);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .sheet-pill {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      margin: 0 auto 12px;
+    }
+
+    .route-card {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 4px 14px;
+      margin-bottom: 10px;
+    }
+
+    .route-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+    }
+
+    .route-row:first-child {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .point-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .point-dot.start {
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+    }
+
+    .point-dot.end {
+      background: var(--red);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16);
+    }
+
+    .route-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .gps-btn {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--blue);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    <!-- Buyurtma berilgandan keyingi jonli holat oynasi -->
+    <div class="active-ride-box" id="activeRideBox">
+      <div class="ride-status-title" id="rideStatusText">Haydovchi qidirilmoqda...</div>
+      <p style="font-size:12px; color:var(--text-sub);" id="rideRouteSummary">Marg‘ilon Markaz → Tanlangan manzil</p>
+      <div class="driver-info-row">
+        <div>
+          <b style="font-size:14px; display:block;" id="assignedCar">Chevrolet Cobalt (Oq)</b>
+          <small style="color:var(--text-sub);">Haydovchi: Sardorbek • 4.9 ★</small>
+        </div>
+        <span class="plate-badge">40 A 777 AA</span>
+      </div>
+      <button class="cta-order" style="background:#ef4444; color:#fff; box-shadow:none; padding:12px; font-size:14px;" onclick="cancelRide()">Buyurtmani bekor qilish</button>
+    </div>
+  </section>
+
+  <!-- Haydovchi kabineti -->
+  <main id="driverDashboard">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>BUGUNGI TUSHUM</small>
+        <b id="earnStat">0 so‘m</b>
+      </div>
+      <div class="stat-card">
+        <small>BAJARILGAN SAFARLAR</small>
+        <b id="countStat">0 ta</b>
+      </div>
+    </div>
+    <h4 style="font-size:13px; color:var(--text-sub); margin-bottom:10px; letter-spacing:0.5px;">FAOL BUYURTMALAR LENTASI</h4>
+    <div id="ordersFeed">Baza bilan ulanmoqda...</div>
+  </main>
+
+  <script>
+    function loadStyle(u) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = u;
+      document.head.appendChild(l);
+    }
+
+    function loadScript(u) {
+      return new Promise((res) => {
+        const s = document.createElement('script');
+        s.src = u;
+        s.onload = res;
+        document.body.appendChild(s);
+      });
+    }
+
+    let map, mStart, mEnd, routePoly, ordersRef;
+    let tariff = 'Start', baseFare = 4000, kmRate = 1200, extraCost = 0;
+    let distKm = 0, totalSum = 4000, payType = 'NAQD', isDriver = false;
+    let earnedToday = 0, doneCount = 0;
+
+    (async function boot() {
+      // Havolalar buzilmasligi uchun avtomatik yig'iladi
+      const cdn = atob("aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0Lw==");
+      const fb = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==");
+      const dbUrl = atob("aHR0cHM6Ly9ib2J1ci04NDI4Ny1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20=");
+      const osrmBase = atob("aHR0cHM6Ly9yb3V0ZXIucHJvamVjdC1vc3JtLm9yZy9yb3V0ZS92MS9kcml2aW5nLw==");
+
+      loadStyle(cdn + "leaflet.css");
+      await loadScript(cdn + "leaflet.js");
+      await loadScript(fb + "firebase-app-compat.js");
+      await loadScript(fb + "firebase-database-compat.js");
+
+      firebase.initializeApp({
+        apiKey: "AIzaSyD34N1dKDgCgj4cmJPjLxTwBhqUn7NKwCM",
+        databaseURL: dbUrl
+      });
+      ordersRef = firebase.database().ref('orders');
+
+      const margilan = [40.4711, 71.7247];
+      map = L.map('map', { zoomControl: false }).setView(margilan, 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+      mStart = L.marker(margilan).addTo(map);
+
+      map.on('click', async function(e) {
+        const dest = [e.latlng.lat, e.latlng.lng];
+        if (mEnd) map.removeLayer(mEnd);
+        if (routePoly) map.removeLayer(routePoly);
+
+        mEnd = L.marker(dest).addTo(map);
+        const orig = mStart.getLatLng();
+
+        try {
+          const url = `${osrmBase}${orig.lng},${orig.lat};${dest[1]},${dest[0]}?overview=full&geometries=geojson`;
+          const resp = await fetch(url);
+          const json = await resp.json();
+          if (json.routes && json.routes[0]) {
+            const coords = json.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+            routePoly = L.polyline(coords, { color: '#eab308', weight: 6 }).addTo(map);
+            distKm = +(json.routes[0].distance / 1000).toFixed(1);
+          } else {
+            throw new Error();
+          }
+        } catch (_) {
+          routePoly = L.polyline([orig, dest], { color: '#eab308', weight: 6 }).addTo(map);
+          distKm = +(map.distance(orig, dest) / 1000).toFixed(1);
+        }
+
+        document.getElementById('toInput').value = `Marg‘ilon (${dest[0].toFixed(4)}, ${dest[1].toFixed(4)})`;
+        recalc();
+      });
+
+      ordersRef.on('value', snap => {
+        const feed = document.getElementById('ordersFeed');
+        feed.innerHTML = '';
+        const data = snap.val();
+        if (!data) {
+          feed.innerHTML = '<p style="color:var(--text-sub)">Hozircha faol buyurtmalar yo‘q.</p>';
+          return;
+        }
+        Object.entries(data).reverse().forEach(([id, o]) => {
+          const div = document.createElement('div');
+          div.className = 'order-item';
+          div.innerHTML = `
+            <p><b>Qayerdan:</b> ${o.f}</p>
+            <p><b>Qayerga:</b> ${o.t}</p>
+            <p><b>Telefon:</b> <a href="tel:${o.p}" style="color:var(--blue);font-weight:700">${o.p}</a></p>
+            <p><b>Tarif:</b> ${o.tr} — <b>${o.pr}</b></p>
+            ${o.st === 'yangi'
+              ? `<button class="accept-order-btn" onclick="acceptOrder('${id}', '${o.pr}')">Qabul qilish</button>`
+              : `<p style="color:var(--green);font-weight:800;margin-top:6px">Qabul qilingan</p>`}
+          `;
+          feed.appendChild(div);
+        });
+      });
+    })();
+
+    function toggleDrawer() {
+      document.getElementById('sideDrawer').classList.toggle('open');
+      document.getElementById('drawerOverlay').classList.toggle('open');
+    }
+
+    function toggleTheme() {
+      const h = document.documentElement;
+      const dark = h.getAttribute('data-theme') === 'dark';
+      h.setAttribute('data-theme', dark ? 'light' : 'dark');
+      document.getElementById('themeBadge').innerText = dark ? 'TUNGI' : 'KUNDUZGI';
+    }
+
+    function centerMargilan() {
+      const c = [40.4711, 71.7247];
+      if (map) { map.setView(c, 15); mStart.setLatLng(c); }
+    }
+
+    function setPreset(f, t, km) {
+      document.getElementById('fromInput').value = f;
+      document.getElementById('toInput').value = t;
+      distKm = km;
+      recalc();
+      toggleDrawer();
+    }
+
+    function switchRole() {
+      isDriver = !isDriver;
+      const btn = document.getElementById('roleSwitchBtn');
+      btn.innerText = isDriver ? 'Haydovchi' : 'Yo‘lovchi';
+      btn.classList.toggle('is-driver', isDriver);
+      document.getElementById('driverDashboard').style.display = isDriver ? 'block' : 'none';
+      document.getElementById('passengerDock').style.display = isDriver ? 'none' : 'block';
+      if (!isDriver && map) setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    function detectGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(p => {
+        const c = [p.coords.latitude, p.coords.longitude];
+        map.setView(c, 16);
+        mStart.setLatLng(c);
+        document.getElementById('fromInput').value = `GPS (${c[0].toFixed(4)}, ${c[1].toFixed(4)})`;
+      }, centerMargilan);
+    }
+
+    function togglePay() {
+      payType = payType === 'NAQD' ? 'KARTA' : 'NAQD';
+      document.getElementById('payMethodBtn').innerText = payType;
+    }
+
+    function selectTariff(el, name, base, rate) {
+      document.querySelectorAll('.t-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      tariff = name;
+      baseFare = base;
+      kmRate = rate;
+      const cars = { Start: 'Chevrolet Cobalt (Oq)', Ekonom: 'Chevrolet Gentra (Qora)', Biznes: 'Chevrolet Malibu (Qora)' };
+      document.getElementById('assignedCar').innerText = cars[name];
+      recalc();
+    }
+
+    function toggleExtra(el, price) {
+      el.classList.toggle('on');
+      extraCost += el.classList.contains('on') ? price : -price;
+      recalc();
+    }
+
+    function recalc() {
+      document.getElementById('costStart').innerText = Math.round(4000 + distKm * 1200 + extraCost).toLocaleString() + " so‘m";
+      document.getElementById('costEkonom').innerText = Math.round(6000 + distKm * 1600 + extraCost).toLocaleString() + " so‘m";
+      document.getElementById('costBiznes').innerText = Math.round(10000 + distKm * 2500 + extraCost).toLocaleString() + " so‘m";
+
+      totalSum = Math.round(baseFare + distKm * kmRate + extraCost);
+      document.getElementById('distLabel').innerText = `Masofa: ${distKm} km`;
+      document.getElementById('totalLabel').innerText = `Jami: ${totalSum.toLocaleString()} so‘m (${payType})`;
+    }
+
+    function submitOrder() {
+      const f = document.getElementById('fromInput').value.trim();
+      const t = document.getElementById('toInput').value.trim();
+      const p = document.getElementById('phoneInput').value.trim();
+      if (!f || !t || !p) return alert("Iltimos, manzillar va telefon raqamni kiriting!");
+
+      ordersRef.push({
+        f, t, p, tr: `${tariff} (${payType})`, pr: totalSum.toLocaleString() + " so‘m", st: 'yangi'
+      }).then(() => {
+        document.getElementById('bookingFormArea').style.display = 'none';
+        document.getElementById('activeRideBox').style.display = 'block';
+        document.getElementById('rideRouteSummary').innerText = `${f} → ${t}`;
+        setTimeout(() => {
+          document.getElementById('rideStatusText').innerText = 'Haydovchi yo‘lga chiqdi (3 daqiqada yetib keladi)';
+        }, 2500);
+      });
+    }
+
+    function cancelRide() {
+      document.getElementById('activeRideBox').style.display = 'none';
+      document.getElementById('bookingFormArea').style.display = 'block';
+    }
+
+    function acceptOrder(id, priceStr) {
+      ordersRef.child(id).update({ st: 'ok' });
+      const num = parseInt(priceStr.replace(/\D/g, '')) || 0;
+      earnedToday += num;
+      doneCount += 1;
+      document.getElementById('earnStat').innerText = earnedToday.toLocaleString() + " so‘m";
+      document.getElementById('countStat').innerText = doneCount + " ta";
+    }
+  </script>
 </body>
 </html>

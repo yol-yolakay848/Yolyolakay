@@ -5,32 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yo'l-Yo'lakay</title>
 <link rel="manifest" href="manifest.json">
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#f0f2f5;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-.header{background:#161b26;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+body{background:#f0f2f5;display:flex;flex-direction:column;min-height:100vh;overflow-y:auto}
+.header{background:#161b26;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
 .logo{font-size:19px;font-weight:800;color:#ffcc00}
 .mode-switch{background:#262d3d;border-radius:20px;padding:3px;display:flex}
 .mode-btn{border:none;background:transparent;color:#a0aec0;padding:6px 14px;border-radius:18px;font-weight:600;font-size:13px;cursor:pointer}
 .mode-btn.active{background:#ffcc00;color:#161b26}
-.map-area{flex:1;position:relative;background:#e9ecef;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:60px 60px}
+.map-area{height:210px;flex-shrink:0;position:relative;background:#e9ecef;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:60px 60px;overflow:hidden}
 .road-v{position:absolute;top:0;bottom:0;left:50%;width:34px;background:#cfd4da;transform:translateX(-50%);border-left:2px dashed #fff;border-right:2px dashed #fff}
-.road-h{position:absolute;left:0;right:0;top:45%;height:34px;background:#cfd4da;transform:translateY(-50%);border-top:2px dashed #fff;border-bottom:2px dashed #fff}
-.user-pin{position:absolute;top:41%;left:50%;transform:translate(-50%,-50%);background:#ff4d4f;color:#fff;padding:6px 14px;border-radius:16px;font-size:13px;font-weight:600}
-.car{position:absolute;font-size:25px}
-.sheet{background:#fff;border-radius:24px 24px 0 0;padding:18px 16px;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
-.inp{display:flex;align-items:center;background:#f7f8fa;border:1px solid #e2e8f0;border-radius:12px;padding:11px 14px;margin-bottom:9px}
-.dot{width:10px;height:10px;border-radius:50%;margin-right:10px}
+.road-h{position:absolute;left:0;right:0;top:50%;height:34px;background:#cfd4da;transform:translateY(-50%);border-top:2px dashed #fff;border-bottom:2px dashed #fff}
+.user-pin{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#ff4d4f;color:#fff;padding:6px 14px;border-radius:16px;font-size:13px;font-weight:600}
+.car{position:absolute;font-size:24px}
+.sheet{background:#fff;border-radius:24px 24px 0 0;padding:18px 16px 30px;box-shadow:0 -4px 20px rgba(0,0,0,.08);flex:1;margin-top:-16px;z-index:10}
+.inp{display:flex;align-items:center;background:#f7f8fa;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.dot{width:10px;height:10px;border-radius:50%;margin-right:10px;flex-shrink:0}
 .inp input{border:none;background:transparent;width:100%;font-size:15px;outline:none}
-.tariffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.t-card{border:2px solid #e2e8f0;border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer}
+.tariffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+.t-card{border:2px solid #e2e8f0;border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer}
 .t-card.sel{border-color:#2563eb;background:#eff6ff}
-.btn{width:100%;background:#ffcc00;color:#161b26;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
-#d-view{display:none;flex:1;padding:16px;overflow-y:auto}
-.o-card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;border-left:5px solid #ffcc00}
-.acc-btn{margin-top:8px;width:100%;padding:9px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer}
+.btn{width:100%;background:#ffcc00;color:#161b26;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+#d-view{display:none;flex:1;padding:16px}
+.o-card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;border-left:5px solid #ffcc00;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.acc-btn{margin-top:10px;width:100%;padding:11px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -45,9 +43,9 @@ body{background:#f0f2f5;display:flex;flex-direction:column;height:100vh;overflow
 <div class="map-area">
 <div class="road-v"></div><div class="road-h"></div>
 <div class="user-pin">Siz shu yerdasiz</div>
-<div class="car" style="top:22%;left:47%">🚕</div>
-<div class="car" style="top:41%;left:10%">🚖</div>
-<div class="car" style="top:41%;left:78%">🚗</div>
+<div class="car" style="top:18%;left:47%">🚕</div>
+<div class="car" style="top:44%;left:12%">🚖</div>
+<div class="car" style="top:44%;left:76%">🚗</div>
 </div>
 <div class="sheet">
 <div class="inp"><div class="dot" style="background:#10b981"></div><input id="f-in" placeholder="Qayerdan? (Masalan: Markaziy bozor)"></div>
@@ -61,40 +59,43 @@ body{background:#f0f2f5;display:flex;flex-direction:column;height:100vh;overflow
 <button class="btn" onclick="send()">🚕 Taksi chaqirish</button>
 </div>
 </div>
-<div id="d-view"><h3 style="margin-bottom:10px">📋 Buyurtmalar</h3><div id="list">Yuklanmoqda...</div></div>
+<div id="d-view"><h3 style="margin-bottom:12px">📋 Buyurtmalar ro'yxati</h3><div id="list">Yuklanmoqda...</div></div>
 <script>
 const CFG={
   apiKey:"AIzaSyD34N1dKDgCgj4cmJPjLxTwBhqUn7NKwCM",
-  authDomain:"https://firebaseapp.com",
-  databaseURL:"https://firebaseio.com",
-  projectId:"bobur-84287"
+  databaseURL:atob("aHR0cHM6Ly9ib2J1ci04NDI4Ny1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20=")
 };
-firebase.initializeApp(CFG);
-const ref=firebase.database().ref('orders');
-let tar={n:'Ekonom',p:"10 000 so'm"};
-
-ref.on('value',s=>{
-  const l=document.getElementById('list');l.innerHTML='';const d=s.val();
-  if(!d){l.innerHTML="Buyurtmalar yo'q.";return}
-  Object.entries(d).reverse().forEach(([id,o])=>{
-    const c=document.createElement('div');c.className='o-card';
-    c.innerHTML=`<p><b>📍 Qayerdan:</b> ${o.f}</p><p><b>🏁 Qayerga:</b> ${o.t}</p><p><b>📞 Tel:</b> <a href="tel:${o.p}">${o.p}</a></p><p><b>🚕 Tarif:</b> ${o.tr} (${o.pr})</p>`+(o.st==='yangi'?`<button class="acc-btn" onclick="acc('${id}')">✅ Qabul qilish</button>`:`<p style="color:green;font-weight:bold;margin-top:6px">✔ Qabul qilingan</p>`);
-    l.appendChild(c);
+let tar={n:'Ekonom',p:"10 000 so'm"},ref=null;
+const ld=s=>new Promise(r=>{const e=document.createElement('script');e.src=s;e.onload=r;document.head.appendChild(e)});
+(async()=>{
+  const u=atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==");
+  await ld(u+"firebase-app-compat.js");
+  await ld(u+"firebase-database-compat.js");
+  firebase.initializeApp(CFG);
+  ref=firebase.database().ref('orders');
+  ref.on('value',s=>{
+    const l=document.getElementById('list');l.innerHTML='';const d=s.val();
+    if(!d){l.innerHTML="Hozircha buyurtmalar yo'q.";return}
+    Object.entries(d).reverse().forEach(([id,o])=>{
+      const c=document.createElement('div');c.className='o-card';
+      c.innerHTML=`<p><b>📍 Qayerdan:</b> ${o.f}</p><p><b>🏁 Qayerga:</b> ${o.t}</p><p><b>📞 Tel:</b> <a href="tel:${o.p}">${o.p}</a></p><p><b>🚕 Tarif:</b> ${o.tr} (${o.pr})</p>`+(o.st==='yangi'?`<button class="acc-btn" onclick="acc('${id}')">✅ Qabul qilish</button>`:`<p style="color:green;font-weight:bold;margin-top:8px">✔ Qabul qilingan</p>`);
+      l.appendChild(c);
+    });
   });
-});
-
+})();
 function selT(e,n,p){document.querySelectorAll('.t-card').forEach(c=>c.classList.remove('sel'));e.classList.add('sel');tar={n,p}}
 function sw(m){document.getElementById('p-view').style.display=m==='p'?'flex':'none';document.getElementById('d-view').style.display=m==='d'?'block':'none';document.getElementById('b-p').classList.toggle('active',m==='p');document.getElementById('b-d').classList.toggle('active',m==='d')}
 function send(){
   const f=document.getElementById('f-in').value.trim(),t=document.getElementById('t-in').value.trim(),p=document.getElementById('p-in').value.trim();
   if(!f||!t||!p)return alert("Barcha maydonlarni to'ldiring!");
+  if(!ref)return alert("Internet sekin, 2 soniya kutib qayta bosing...");
   ref.push({f,t,p,tr:tar.n,pr:tar.p,st:'yangi'}).then(()=>{
     alert("Buyurtma yuborildi!");
     document.getElementById('f-in').value='';
     document.getElementById('t-in').value='';
-  }).catch(err=>alert("Xato: "+err.message));
+  }).catch(e=>alert("Xato: "+e.message));
 }
-function acc(id){ref.child(id).update({st:'ok'})}
+function acc(id){ref&&ref.child(id).update({st:'ok'})}
 </script>
 </body>
 </html>

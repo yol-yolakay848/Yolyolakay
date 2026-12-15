@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yo'l-Yo'lakay Go — NextGen Taksi</title>
+
+    <!-- Leaflet Jonli Xarita -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Firebase Modular SDK v10 (Bobur: bobur-84287) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getFirestore, collection, addDoc, onSnapshot, 
+            doc, updateDoc, setDoc, getDoc, query, where, orderBy, limit, serverTimestamp, increment 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD34N1dKDgCgj4cmJPjLxTwBhqUn7NKwCM",
+            authDomain: "bobur-84287.firebaseapp.com",
+            databaseURL: "https://bobur-84287-default-rtdb.firebaseio.com",
+            projectId: "bobur-84287",
+            storageBucket: "bobur-84287.firebasestorage.app",
+            messagingSenderId: "837791934215",
+            appId: "1:837791934215:web:4da0776968b3219035c7a2",
+            measurementId: "G-LECSZD2L99"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            window.db = db;
+            window.fs = { 
+                collection, addDoc, onSnapshot, doc, updateDoc, 
+                setDoc, getDoc, query, where, orderBy, limit, serverTimestamp, increment 
+            };
+            window.firebaseReady = true;
+        } catch (e) {
+            console.error("Firebase ulanish xatosi:", e);
+            window.firebaseReady = false;
+        }
+
+        if (window.bootPassengerApp) {
+            window.bootPassengerApp();
+        }
+    </script>
+
+    <style>
+        :root {
+            --white: #FFFFFF;
+            --bg-soft: #F7F8FA;
+            --bg-hover: #ECEEF2;
+            --yellow: #FFD600;
+            --yellow-bright: #FCE000;
+            --yellow-soft: #FFFBEB;
+            --yellow-glow: rgba(255, 214, 0, 0.45);
+            --dark: #141416;
+            --gray: #6E7179;
+            --border: #E8EAEF;
+            --green: #00B368;
+            --red: #F5222D;
+            --sheet-shadow: 0 -14px 40px rgba(0, 0, 0, 0.14);
+            --float-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #DFE2E7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--dark);
+        }
+
+        .app-viewport {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            max-height: 860px;
+            background-color: var(--white);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.22);
+        }
+
+        @media (min-width: 500px) {
+            .app-viewport {
+                height: 850px;
+                border-radius: 42px;
+                border: 8px solid #1C1C1E;
+            }
+        }
+
+        /* ================= 1. TO'LIQ EKRAN XARITA ================= */
+        #map {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Xarita markazidagi Premium Pin */
+        .floating-map-pin {
+            position: absolute;
+            top: 34%;
+            left: 50%;
+            transform: translate(-50%, -100%);
+            z-index: 35;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .pin-bubble {
+            background: var(--white);
+            color: var(--dark);
+            border: 2px solid var(--yellow);
+            padding: 7px 14px 7px 8px;
+            border-radius: 24px;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.16);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            max-width: 270px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pin-eta-badge {
+            background: var(--yellow);
+            color: var(--dark);
+            padding: 3px 8px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .pin-stick {
+            width: 3px;
+            height: 14px;
+            background: var(--dark);
+        }
+
+        .pin-base-dot {
+            width: 14px;
+            height: 14px;
+            background: var(--yellow);
+            border: 3.5px solid var(--dark);
+            border-radius: 50%;
+            box-shadow: 0 0 0 6px rgba(255, 214, 0, 0.35);
+        }
+
+        /* ================= 2. YUQORI PANEL (OQ-SARIQ YO'L-YO'LAKAY BRENDI) ================= */
+        .top-controls {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        .top-controls > * {
+            pointer-events: auto;
+        }
+
+        .round-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--white);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: var(--float-shadow);
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s;
+        }
+
+        .round-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* "YO'L-YO'LAKAY" OQ-SARIQ PREMIUM BREND PILL */
+        .brand-white-yellow-pill {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%);
+            border: 2px solid var(--yellow);
+            padding: 6px 14px 6px 8px;
+            border-radius: 26px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-taxi-badge {
+            background: var(--yellow);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 2px 6px rgba(255, 214, 0, 0.5);
+        }
+
+        .brand-title-text {
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: -0.3px;
+            color: var(--dark);
+        }
+
+        .brand-go-tag {
+            background: var(--yellow);
+            color: var(--dark);
+            font-size: 10px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        .gps-locate-btn {
+            position: absolute;
+            right: 16px;
+            bottom: 390px;
+            z-index: 45;
+            transition: bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ================= 3. KIRISH EKRANI (OQ-SARIQ PREMIUM) ================= */
+        .auth-screen {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #FFFDF0 0%, #FFFFFF 45%);
+            z-index: 250;
+            padding: 44px 24px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .auth-logo-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--white);
+            border: 2px solid var(--yellow);
+            padding: 8px 16px 8px 10px;
+            border-radius: 24px;
+            box-shadow: 0 8px 20px rgba(255, 214, 0, 0.25);
+            margin-bottom: 18px;
+        }
+
+        .yandex-input-box {
+            background: var(--bg-soft);
+            border-radius: 18px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+
+        .yandex-input-box:focus-within {
+            background: var(--white);
+            border-color: var(--yellow);
+            box-shadow: 0 6px 20px rgba(255, 214, 0, 0.2);
+        }
+
+        .yandex-input-box label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+
+        .yandex-input-box input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--dark);
+            outline: none;
+        }
+
+        /* ================= 4. DRAGGABLE BOTTOM SHEET ================= */
+        .go-bottom-sheet {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 82%;
+            background: var(--white);
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            box-shadow: var(--sheet-shadow);
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(36%);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .go-bottom-sheet.dragging {
+            transition: none;
+        }
+
+        .drag-handle-area {
+            padding: 12px 0 8px;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .drag-bar {
+            width: 42px;
+            height: 5px;
+            background: #D8DCE3;
+            border-radius: 10px;
+            margin: 0 auto;
+        }
+
+        .sheet-scroll-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2px 18px 28px;
+        }
+
+        /* SALOM BOBUR — OQ VA SARIQ GRADIENT KARTOCHKA */
+        .greeting-card-wy {
+            background: linear-gradient(135deg, #FFD600 0%, #FFF59D 100%);
+            border-radius: 22px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 22px rgba(255, 214, 0, 0.3);
+        }
+
+        .greeting-name {
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--dark);
+            letter-spacing: -0.3px;
+        }
+
+        .greeting-sub {
+            font-size: 12px;
+            font-weight: 700;
+            color: #3F3F46;
+            margin-top: 2px;
+        }
+
+        .ai-status-chip {
+            background: var(--white);
+            padding: 6px 12px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--dark);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            white-space: nowrap;
+        }
+
+        /* "QAYERGA?" QIDIRUV QUTISI */
+        .where-to-box {
+            background: var(--bg-soft);
+            border-radius: 20px;
+            padding: 10px 10px 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+
+        .where-to-box:focus-within {
+            background: var(--white);
+            border-color: var(--yellow);
+            box-shadow: 0 8px 24px rgba(255, 214, 0, 0.22);
+        }
+
+        .where-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--yellow);
+            border: 3.5px solid var(--dark);
+            flex-shrink: 0;
+        }
+
+        .where-to-box input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--dark);
+            outline: none;
+        }
+
+        .where-to-box input::placeholder {
+            color: var(--dark);
+            font-weight: 800;
+        }
+
+        .mic-action-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: var(--yellow);
+            border: none;
+            box-shadow: 0 4px 12px rgba(255, 214, 0, 0.4);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .mic-action-btn.listening {
+            background: var(--red);
+            color: var(--white);
+            animation: pulseMic 1s infinite;
+        }
+
+        @keyframes pulseMic {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* TEZKOR MANZILLAR */
+        .saved-shortcuts {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .shortcut-tile {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: 0.15s;
+        }
+
+        .shortcut-tile:active {
+            background: var(--yellow-soft);
+            border-color: var(--yellow);
+        }
+
+        .shortcut-icon {
+            width: 34px;
+            height: 34px;
+            background: var(--yellow-soft);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .shortcut-title {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .shortcut-sub {
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        .search-result-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 6px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .res-pin-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: var(--yellow-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        /* ================= 5. TARIF TANLASH EKRANI ================= */
+        .route-header-box {
+            background: var(--bg-soft);
+            border-radius: 20px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border: 1.5px solid var(--border);
+        }
+
+        .route-point-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 0;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .route-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 5px 0 5px 22px;
+        }
+
+        .dot-a {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--yellow);
+            border: 3px solid var(--dark);
+            flex-shrink: 0;
+        }
+
+        .dot-b {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--dark);
+            flex-shrink: 0;
+        }
+
+        .yandex-tariffs-scroll {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .y-tariff-card {
+            flex: 1;
+            background: var(--bg-soft);
+            border-radius: 20px;
+            padding: 14px 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .y-tariff-card.selected {
+            background: var(--yellow-soft);
+            border-color: var(--yellow);
+            box-shadow: 0 8px 22px rgba(255, 214, 0, 0.28);
+        }
+
+        .y-tariff-car {
+            font-size: 30px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .y-tariff-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gray);
+        }
+
+        .y-tariff-price {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--dark);
+            margin-top: 2px;
+        }
+
+        .y-tariff-time {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+
+        .promo-discount-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--yellow);
+            color: var(--dark);
+            font-size: 10px;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 8px;
+        }
+
+        .y-options-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .y-opt-btn {
+            flex: 1;
+            background: var(--bg-soft);
+            border: 1.5px solid transparent;
+            border-radius: 15px;
+            padding: 11px 10px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .y-opt-btn.active {
+            background: var(--yellow-soft);
+            border-color: var(--yellow);
+        }
+
+        .y-order-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #FFD600 0%, #FCE000 100%);
+            color: var(--dark);
+            border: none;
+            border-radius: 20px;
+            padding: 18px;
+            font-size: 17px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 10px 26px var(--yellow-glow);
+            transition: transform 0.12s;
+        }
+
+        .y-order-btn:active {
+            transform: scale(0.98);
+        }
+
+        .y-order-btn:disabled {
+            background: var(--bg-soft);
+            color: var(--gray);
+            box-shadow: none;
+        }
+
+        /* ================= 6. JONLI SAFAR HOLATI ================= */
+        .y-driver-box {
+            background: var(--yellow-soft);
+            border: 2px solid var(--yellow);
+            border-radius: 22px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 0;
+            text-align: left;
+        }
+
+        .uz-plate {
+            display: inline-flex;
+            align-items: center;
+            background: var(--white);
+            border: 1.5px solid var(--dark);
+            border-radius: 7px;
+            padding: 3px 9px;
+            font-size: 13px;
+            font-weight: 900;
+            margin-top: 6px;
+        }
+
+        .y-chat-chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 12px;
+        }
+
+        .y-chip {
+            background: var(--white);
+            border: 1.5px solid var(--yellow);
+            border-radius: 14px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .y-cancel-btn {
+            width: 100%;
+            background: var(--bg-soft);
+            color: var(--dark);
+            border: none;
+            border-radius: 16px;
+            padding: 15px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* ================= 7. YON MENYU ================= */
+        .drawer-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 180;
+            display: none;
+        }
+
+        .drawer-panel {
+            width: 82%;
+            height: 100%;
+            background: var(--white);
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+            animation: slideInLeft 0.22s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* MODALLAR */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 220;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-dialog {
+            background: var(--white);
+            width: 100%;
+            border-radius: 28px;
+            padding: 24px 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-viewport">
+
+    <!-- 1. KIRISH EKRANI -->
+    <div class="auth-screen" id="authScreen">
+        <div>
+            <div class="auth-logo-card">
+                <span class="brand-taxi-badge">🚖</span>
+                <span class="brand-title-text">Yo‘l-Yo‘lakay</span>
+                <span class="brand-go-tag">GO</span>
+            </div>
+            <h1 style="font-size: 28px; font-weight: 900; margin-bottom: 8px;">Qayerga boramiz?</h1>
+            <p style="font-size: 14px; color: var(--gray); margin-bottom: 26px;">
+                Ismingiz va telefon raqamingizni kiriting — bir soniyada taksi chaqiring.
+            </p>
+
+            <div class="yandex-input-box">
+                <label>ISMINGIZ</label>
+                <input type="text" id="regName" placeholder="Masalan: Bobur">
+            </div>
+
+            <div class="yandex-input-box">
+                <label>TELEFON RAQAMINGIZ</label>
+                <input type="tel" id="regPhone" value="+998 ">
+            </div>
+        </div>
+
+        <button class="y-order-btn" onclick="completeLogin()">Davom etish</button>
+    </div>
+
+    <!-- 2. SHAXSIY KABINET -->
+    <div class="drawer-backdrop" id="sideDrawer" onclick="if(event.target===this) closeDrawer()">
+        <div class="drawer-panel">
+            <div>
+                <div style="background: linear-gradient(135deg, #FFD600 0%, #FFF59D 100%); padding: 18px; border-radius: 22px; margin-bottom: 16px;">
+                    <div style="font-size: 21px; font-weight: 900;" id="drawerUserName">Bobur</div>
+                    <div style="font-size: 13px; color: #3F3F46; margin-top: 2px; font-weight: 700;" id="drawerUserPhone">+998</div>
+                </div>
+
+                <div style="background: var(--white); border: 2px solid var(--yellow); padding: 14px 16px; border-radius: 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 10px; font-weight: 800; color: var(--gray);">BONUS KESHBEK</div>
+                        <div style="font-size: 18px; font-weight: 900;" id="userBonusDisplay">5 000 so‘m</div>
+                    </div>
+                    <span style="font-size: 22px;">🎁</span>
+                </div>
+
+                <div style="display: flex; gap: 6px; margin-bottom: 18px;">
+                    <input type="text" id="promoInput" placeholder="Promokod (AI2026)" style="flex:1; background:var(--bg-soft); border:1.5px solid var(--border); border-radius:12px; padding:11px 12px; font-weight:700; outline:none;">
+                    <button onclick="applyPromoCode()" style="background:var(--yellow); color:var(--dark); border:none; border-radius:12px; padding:0 16px; font-weight:900; cursor:pointer;">OK</button>
+                </div>
+
+                <div style="font-size: 12px; font-weight: 800; color: var(--gray); margin-bottom: 8px; padding-left: 4px;">SAFARLAR TARIXI</div>
+                <div id="historyListContainer" style="max-height: 260px; overflow-y: auto;">
+                    <p style="font-size: 13px; color: var(--gray); padding: 8px 4px;">Hozircha safarlar yo‘q</p>
+                </div>
+            </div>
+
+            <button class="y-cancel-btn" onclick="logoutUser()">Chiqish</button>
+        </div>
+    </div>
+
+    <!-- 3. YUQORI PANEL: OQ-SARIQ YO'L-YO'LAKAY BRENDI -->
+    <div class="top-controls">
+        <button class="round-btn" onclick="openDrawer()">☰</button>
+        
+        <div class="brand-white-yellow-pill">
+            <span class="brand-taxi-badge">🚖</span>
+            <span class="brand-title-text">Yo‘l-Yo‘lakay</span>
+            <span class="brand-go-tag">GO</span>
+        </div>
+
+        <button class="round-btn" style="color: var(--red); font-size: 12px; font-weight: 900;" onclick="openSosModal()">SOS</button>
+    </div>
+
+    <!-- XARITA MARKAZIDAGI OQ-SARIQ PIN -->
+    <div class="floating-map-pin" id="centerMapPin">
+        <div class="pin-bubble">
+            <span class="pin-eta-badge">3 daq</span>
+            <span id="pickupAddressLabel">Sizning joylashuvingiz</span>
+        </div>
+        <div class="pin-stick"></div>
+        <div class="pin-base-dot"></div>
+    </div>
+
+    <!-- TO'LIQ EKRAN XARITA -->
+    <div id="map"></div>
+
+    <!-- GPS JOYLASHUVGA QAYTISH -->
+    <button class="round-btn gps-locate-btn" id="gpsLocateBtn" onclick="recenterGps()">➤</button>
+
+    <!-- 4. PASTKI TORTILADIGAN PANEL -->
+    <div class="go-bottom-sheet" id="goBottomSheet">
+        <div class="drag-handle-area" id="sheetDragHandle">
+            <div class="drag-bar"></div>
+        </div>
+
+        <div class="sheet-scroll-body">
+            <!-- 1-BOSQICH: SALOM BOBUR + QAYERGA? -->
+            <div id="stepWhereTo">
+                <div class="greeting-card-wy">
+                    <div>
+                        <div class="greeting-name" id="welcomeUserTitle">Salom, Bobur! 👋</div>
+                        <div class="greeting-sub">Qayerga boramiz? Yozing yoki ayting</div>
+                    </div>
+                    <div class="ai-status-chip" id="aiGreetingBadge">✨ AI faol</div>
+                </div>
+
+                <div class="where-to-box">
+                    <div class="where-dot"></div>
+                    <input type="text" id="destSearchInput" placeholder="Qayerga?" onfocus="moveSheetTo('top')" oninput="searchPlacesUZ(this.value)">
+                    <button class="mic-action-btn" id="voiceAiBtn" onclick="startVoiceAI()" title="Ovoz bilan aytish">🎤</button>
+                </div>
+
+                <div class="saved-shortcuts">
+                    <div class="shortcut-tile" onclick="selectDestination('Marg‘ilon, Markaziy bozor', 40.4722, 71.7247)">
+                        <div class="shortcut-icon">🛍️</div>
+                        <div>
+                            <div class="shortcut-title">Markaziy bozor</div>
+                            <div class="shortcut-sub">Marg‘ilon</div>
+                        </div>
+                    </div>
+                    <div class="shortcut-tile" onclick="selectDestination('Farg‘ona Xalqaro Aeroporti', 40.3588, 71.7450)">
+                        <div class="shortcut-icon">✈️</div>
+                        <div>
+                            <div class="shortcut-title">Aeroport</div>
+                            <div class="shortcut-sub">Farg‘ona</div>
+                        </div>
+                    </div>
+                    <div class="shortcut-tile" onclick="selectDestination('Toshkent, Amir Temur xiyoboni', 41.3111, 69.2797)">
+                        <div class="shortcut-icon">🏛️</div>
+                        <div>
+                            <div class="shortcut-title">Amir Temur</div>
+                            <div class="shortcut-sub">Toshkent</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="searchResultsList"></div>
+            </div>
+
+            <!-- 2-BOSQICH: TARIF VA BUYURTMA -->
+            <div id="stepTariffSelect" style="display: none;">
+                <div class="route-header-box">
+                    <div class="route-point-row" onclick="resetToWhereTo()" style="cursor: pointer;">
+                        <span class="dot-a"></span>
+                        <span style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="fromPointTxt">Sizning manzilingiz</span>
+                        <span style="font-size:11px; color:var(--gray);">O‘zgartirish</span>
+                    </div>
+                    <div class="route-divider"></div>
+                    <div class="route-point-row" onclick="resetToWhereTo()" style="cursor: pointer;">
+                        <span class="dot-b"></span>
+                        <span style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="toPointTxt">Manzil</span>
+                        <span style="font-size:11px; color:var(--gray);" id="routeMetaTxt">~10 daq</span>
+                    </div>
+                </div>
+
+                <div class="yandex-tariffs-scroll">
+                    <div class="y-tariff-card selected" onclick="pickTariff(this, 'Start', priceStart)">
+                        <span class="y-tariff-car">🚕</span>
+                        <div class="y-tariff-name">Start</div>
+                        <div class="y-tariff-price" id="priceStartEl">10 000 so‘m</div>
+                        <div class="y-tariff-time">3 daq</div>
+                    </div>
+                    <div class="y-tariff-card" onclick="pickTariff(this, 'Komfort', priceKomfort)">
+                        <span class="y-tariff-car">🚘</span>
+                        <div class="y-tariff-name">Komfort</div>
+                        <div class="y-tariff-price" id="priceKomfortEl">14 000 so‘m</div>
+                        <div class="y-tariff-time">4 daq</div>
+                    </div>
+                    <div class="y-tariff-card" onclick="pickTariff(this, 'Hamroh', priceHamroh)">
+                        <span class="promo-discount-badge">-30%</span>
+                        <span class="y-tariff-car">🤝</span>
+                        <div class="y-tariff-name">Hamroh</div>
+                        <div class="y-tariff-price" id="priceHamrohEl">7 000 so‘m</div>
+                        <div class="y-tariff-time">Yo‘l-yo‘lakay</div>
+                    </div>
+                </div>
+
+                <div class="y-options-bar">
+                    <button class="y-opt-btn active" id="payCashOpt" onclick="setPayment('Naqd pul')">💵 Naqd pul</button>
+                    <button class="y-opt-btn" id="payCardOpt" onclick="setPayment('Karta')">💳 Karta</button>
+                    <button class="y-opt-btn" id="silentOpt" onclick="toggleSilent(this)">🤫 Sokin</button>
+                </div>
+
+                <button class="y-order-btn" id="submitOrderBtn" onclick="createOrder()">Buyurtma berish</button>
+            </div>
+
+            <!-- 3-BOSQICH: MASHINA KELMOQDA -->
+            <div id="stepActiveRide" style="display: none; text-align: center;">
+                <div style="font-size: 18px; font-weight: 900;" id="rideTitleTxt">Mashina qidirilmoqda...</div>
+                <div style="font-size: 13px; color: var(--gray); margin-top: 3px;" id="rideSubtitleTxt">Yaqin atrofdagi haydovchilarga yuborildi</div>
+
+                <div class="y-driver-box" id="assignedDriverCard" style="display: none;">
+                    <div>
+                        <div style="font-size: 16px; font-weight: 900;" id="driverNameEl">Haydovchi</div>
+                        <div style="font-size: 13px; color: var(--gray);" id="driverCarModelEl">Chevrolet Cobalt</div>
+                        <div class="uz-plate" id="driverPlateEl">40 A 777 AA</div>
+                    </div>
+                    <div style="font-size: 38px;">🚖</div>
+                </div>
+
+                <div class="y-chat-chips" id="quickChatRow" style="display: none;">
+                    <div class="y-chip" onclick="sendChatMsg('Chiqyapman 👋')">Chiqyapman 👋</div>
+                    <div class="y-chip" onclick="sendChatMsg('2 daqiqa kuting ⏳')">2 daqiqa kuting ⏳</div>
+                    <div class="y-chip" onclick="sendChatMsg('Yo‘l bo‘yidaman 📍')">Yo‘l bo‘yidaman 📍</div>
+                </div>
+                <div id="chatSentNotice" style="font-size: 12px; color: var(--green); font-weight: 700; margin-bottom: 8px;"></div>
+
+                <button class="y-cancel-btn" onclick="cancelOrder()">Buyurtmani bekor qilish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BAHOLASH MODALI -->
+    <div class="modal-overlay" id="ratingModal">
+        <div class="modal-dialog">
+            <div style="font-size: 42px;">🎉</div>
+            <h3 style="font-size: 20px; font-weight: 900; margin-top: 8px;">Yetib keldingiz!</h3>
+            <p style="font-size: 13px; color: var(--gray); margin-top: 4px;">Safarni baholang (+500 so‘m keshbek):</p>
+            <div style="font-size: 32px; margin: 16px 0; cursor: pointer;" onclick="closeRatingModal()">⭐⭐⭐⭐⭐</div>
+            <button class="y-order-btn" onclick="closeRatingModal()">Tayyor</button>
+        </div>
+    </div>
+
+    <!-- SOS MODALI -->
+    <div class="modal-overlay" id="sosModal" onclick="if(event.target===this) closeSosModal()">
+        <div class="modal-dialog">
+            <div style="font-size: 38px;">🛡️</div>
+            <h3 style="font-size: 20px; font-weight: 900; margin-top: 8px; color: var(--red);">Xavfsizlik</h3>
+            <p style="font-size: 13px; color: var(--gray); margin: 8px 0 16px;">
+                Jonli GPS manzilingizni yaqinlaringizga yuboring.
+            </p>
+            <button class="y-order-btn" style="background: var(--red); color: var(--white); box-shadow: none; margin-bottom: 8px;" onclick="copyGpsLink()">Manzilni nusxalash</button>
+            <button class="y-cancel-btn" onclick="closeSosModal()">Yopish</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ================= 1. TOUCH-DRAG BOTTOM SHEET =================
+    const bottomSheet = document.getElementById('goBottomSheet');
+    const dragHandle = document.getElementById('sheetDragHandle');
+    const gpsLocateBtn = document.getElementById('gpsLocateBtn');
+
+    let sheetPosPercent = 36;
+    let dragStartY = 0;
+    let dragStartTranslatePx = 0;
+    let isSheetDragging = false;
+
+    function moveSheetTo(state) {
+        bottomSheet.classList.remove('dragging');
+        if (state === 'top') {
+            sheetPosPercent = 0;
+            gpsLocateBtn.style.bottom = '84%';
+        } else if (state === 'mid') {
+            sheetPosPercent = 36;
+            gpsLocateBtn.style.bottom = '54%';
+        } else if (state === 'low') {
+            sheetPosPercent = 72;
+            gpsLocateBtn.style.bottom = '25%';
+        }
+        bottomSheet.style.transform = `translateY(${sheetPosPercent}%)`;
+    }
+
+    function beginDrag(y) {
+        isSheetDragging = true;
+        dragStartY = y;
+        dragStartTranslatePx = (sheetPosPercent / 100) * bottomSheet.offsetHeight;
+        bottomSheet.classList.add('dragging');
+    }
+
+    function updateDrag(y) {
+        if (!isSheetDragging) return;
+        const diffY = y - dragStartY;
+        const h = bottomSheet.offsetHeight;
+        let nextPx = dragStartTranslatePx + diffY;
+        const maxBottomPx = h * 0.75;
+
+        if (nextPx < 0) nextPx = 0;
+        if (nextPx > maxBottomPx) nextPx = maxBottomPx;
+
+        sheetPosPercent = (nextPx / h) * 100;
+        bottomSheet.style.transform = `translateY(${sheetPosPercent}%)`;
+    }
+
+    function finishDrag() {
+        if (!isSheetDragging) return;
+        isSheetDragging = false;
+
+        if (sheetPosPercent < 18) moveSheetTo('top');
+        else if (sheetPosPercent < 54) moveSheetTo('mid');
+        else moveSheetTo('low');
+    }
+
+    dragHandle.addEventListener('touchstart', (e) => beginDrag(e.touches[0].clientY), { passive: true });
+    window.addEventListener('touchmove', (e) => { if (isSheetDragging) updateDrag(e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', finishDrag);
+
+    dragHandle.addEventListener('mousedown', (e) => beginDrag(e.clientY));
+    window.addEventListener('mousemove', (e) => { if (isSheetDragging) updateDrag(e.clientY); });
+    window.addEventListener('mouseup', finishDrag);
+
+    // ================= 2. ASOSIY ILOVA O'ZGARUVCHILARI =================
+    let userProfile = null;
+    let map, markerB, markerTaxi, routeLine;
+    let coordsA = [40.4711, 71.7247]; // Marg'ilon GPS
+    let coordsB = null;
+    let pickupName = "Marg‘ilon, Markaz";
+    let destName = "";
+    let chosenTariff = "Start";
+    let chosenPrice = 10000;
+    let payMethod = "Naqd pul";
+    let silentMode = false;
+    let userBonus = 5000;
+    let promoOff = 0;
+
+    let priceStart = 10000, priceKomfort = 14000, priceHamroh = 7000;
+    let activeOrderId = null;
+    let taxiAnimTimer = null;
+
+    window.bootPassengerApp = function() {
+        const saved = localStorage.getItem('yolyolakay_go_user');
+        if (saved) {
+            userProfile = JSON.parse(saved);
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('drawerUserName').innerText = userProfile.name;
+            document.getElementById('drawerUserPhone').innerText = userProfile.phone;
+            document.getElementById('welcomeUserTitle').innerText = `Salom, ${userProfile.name}! 👋`;
+            
+            initMap();
+            loadHistory();
+            moveSheetTo('mid');
+        }
+    };
+
+    async function completeLogin() {
+        const name = document.getElementById('regName').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+
+        if (!name || phone.length < 9) {
+            alert("Iltimos, ismingiz va telefon raqamingizni kiriting!");
+            return;
+        }
+
+        userProfile = { name, phone };
+        localStorage.setItem('yolyolakay_go_user', JSON.stringify(userProfile));
+
+        if (window.firebaseReady) {
+            try {
+                const { doc, setDoc } = window.fs;
+                await setDoc(doc(window.db, "passengers", phone), {
+                    name, phone, bonus: 5000
+                }, { merge: true });
+            } catch (e) {}
+        }
+
+        window.bootPassengerApp();
+    }
+
+    function logoutUser() {
+        localStorage.removeItem('yolyolakay_go_user');
+        location.reload();
+    }
+
+    // ================= 3. XARITA VA PIN HARAKATI =================
+    function initMap() {
+        map = L.map('map', { zoomControl: false }).setView(coordsA, 15);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                coordsA = [pos.coords.latitude, pos.coords.longitude];
+                map.setView(coordsA, 16);
+                reverseGeocodeCenter(coordsA[0], coordsA[1]);
+            });
+        }
+
+        map.on('moveend', () => {
+            if (document.getElementById('stepWhereTo').style.display !== 'none') {
+                const center = map.getCenter();
+                coordsA = [center.lat, center.lng];
+                reverseGeocodeCenter(center.lat, center.lng);
+            }
+        });
+    }
+
+    let geoTimer = null;
+    function reverseGeocodeCenter(lat, lng) {
+        clearTimeout(geoTimer);
+        geoTimer = setTimeout(async () => {
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+                const data = await res.json();
+                if (data && data.address) {
+                    const road = data.address.road || data.address.neighbourhood || data.address.city || "Belgilangan joy";
+                    pickupName = road;
+                    document.getElementById('pickupAddressLabel').innerText = road;
+                    document.getElementById('fromPointTxt').innerText = road;
+                }
+            } catch (e) {}
+        }, 500);
+    }
+
+    function recenterGps() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                coordsA = [pos.coords.latitude, pos.coords.longitude];
+                map.setView(coordsA, 16);
+            });
+        }
+    }
+
+    // ================= 4. OVOZLI AI QIDIRUV =================
+    function startVoiceAI() {
+        moveSheetTo('top');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            alert("Ovozli AI uchun Chrome brauzeridan foydalaning.");
+            return;
+        }
+
+        const btn = document.getElementById('voiceAiBtn');
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'uz-UZ';
+
+        btn.classList.add('listening');
+        document.getElementById('aiGreetingBadge').innerText = "🎙️ Eshitmoqdaman...";
+
+        recognition.onresult = (e) => {
+            let text = e.results[0][0].transcript.replace(/meni|olib bor|ga boraman|iltimos/gi, "").trim();
+            document.getElementById('destSearchInput').value = text;
+            document.getElementById('aiGreetingBadge').innerText = `✨ ${text}`;
+            searchPlacesUZ(text);
+        };
+
+        recognition.onend = () => {
+            btn.classList.remove('listening');
+        };
+
+        recognition.start();
+    }
+
+    // ================= 5. MANZIL QIDIRISH VA NARX HISOBLASH =================
+    let searchTimer = null;
+    function searchPlacesUZ(q) {
+        clearTimeout(searchTimer);
+        const list = document.getElementById('searchResultsList');
+        if (q.trim().length < 2) {
+            list.innerHTML = "";
+            return;
+        }
+
+        searchTimer = setTimeout(async () => {
+            list.innerHTML = '<div style="padding:12px;font-size:13px;color:#6E7179;">Qidirilmoqda...</div>';
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&countrycodes=uz&limit=6`);
+                const data = await res.json();
+
+                if (data.length === 0) {
+                    list.innerHTML = `
+                        <div class="search-result-row" onclick="selectDestination('${q}', ${coordsA[0] + 0.02}, ${coordsA[1] + 0.02})">
+                            <div class="res-pin-circle">📍</div>
+                            <div>
+                                <div style="font-size:14px;font-weight:800;">${q}</div>
+                                <div style="font-size:12px;color:#6E7179;">Xaritada belgilash</div>
+                            </div>
+                        </div>`;
+                    return;
+                }
+
+                list.innerHTML = data.map(item => {
+                    const parts = item.display_name.split(',');
+                    const title = parts[0];
+                    const sub = parts.slice(1, 3).join(',');
+                    return `
+                        <div class="search-result-row" onclick="selectDestination('${title.replace(/'/g, "")}', ${item.lat}, ${item.lon})">
+                            <div class="res-pin-circle">📍</div>
+                            <div>
+                                <div style="font-size:14px;font-weight:800;">${title}</div>
+                                <div style="font-size:12px;color:#6E7179;">${sub}</div>
+                            </div>
+                        </div>`;
+                }).join('');
+            } catch (e) {}
+        }, 350);
+    }
+
+    function calcKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+        return Math.max(1.5, R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.25);
+    }
+
+    function selectDestination(name, lat, lon) {
+        destName = name;
+        coordsB = [lat, lon];
+        document.getElementById('centerMapPin').style.opacity = '0';
+
+        if (markerB) map.removeLayer(markerB);
+        if (routeLine) map.removeLayer(routeLine);
+
+        markerB = L.marker(coordsB).addTo(map);
+        routeLine = L.polyline([coordsA, coordsB], {
+            color: '#141416',
+            weight: 5
+        }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [60, 220] });
+
+        const km = calcKm(coordsA[0], coordsA[1], lat, lon);
+        const mins = Math.round(km * 2.1);
+
+        let base = Math.max(4000, (5000 + km * 2000) - promoOff);
+        priceStart = Math.round(base / 500) * 500;
+        priceKomfort = Math.round((priceStart * 1.35) / 500) * 500;
+        priceHamroh = Math.round((priceStart * 0.70) / 500) * 500;
+
+        document.getElementById('toPointTxt').innerText = name;
+        document.getElementById('routeMetaTxt').innerText = `${km.toFixed(1)} km • ~${mins} daq`;
+
+        document.getElementById('priceStartEl').innerText = priceStart.toLocaleString() + " so‘m";
+        document.getElementById('priceKomfortEl').innerText = priceKomfort.toLocaleString() + " so‘m";
+        document.getElementById('priceHamrohEl').innerText = priceHamroh.toLocaleString() + " so‘m";
+
+        chosenTariff = "Start";
+        chosenPrice = priceStart;
+
+        document.getElementById('stepWhereTo').style.display = 'none';
+        document.getElementById('stepTariffSelect').style.display = 'block';
+        moveSheetTo('mid');
+    }
+
+    function pickTariff(el, name, price) {
+        document.querySelectorAll('.y-tariff-card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        chosenTariff = name;
+        chosenPrice = price;
+    }
+
+    function setPayment(m) {
+        payMethod = m;
+        document.getElementById('payCashOpt').classList.toggle('active', m === 'Naqd pul');
+        document.getElementById('payCardOpt').classList.toggle('active', m === 'Karta');
+    }
+
+    function toggleSilent(el) {
+        silentMode = !silentMode;
+        el.classList.toggle('active', silentMode);
+    }
+
+    function resetToWhereTo() {
+        document.getElementById('stepTariffSelect').style.display = 'none';
+        document.getElementById('stepActiveRide').style.display = 'none';
+        document.getElementById('stepWhereTo').style.display = 'block';
+        document.getElementById('centerMapPin').style.opacity = '1';
+        moveSheetTo('mid');
+
+        if (markerB) map.removeLayer(markerB);
+        if (routeLine) map.removeLayer(routeLine);
+        if (markerTaxi) map.removeLayer(markerTaxi);
+        markerTaxi = null;
+        clearInterval(taxiAnimTimer);
+    }
+
+    // ================= 6. FIREBASE BUYURTMA =================
+    async function createOrder() {
+        const btn = document.getElementById('submitOrderBtn');
+        btn.disabled = true;
+        btn.innerText = "Qidirilmoqda...";
+
+        if (!window.firebaseReady) {
+            alert("Firebase ulanmadi.");
+            btn.disabled = false;
+            btn.innerText = "Buyurtma berish";
+            return;
+        }
+
+        try {
+            const { collection, addDoc, serverTimestamp, doc, onSnapshot } = window.fs;
+            const ref = await addDoc(collection(window.db, "orders"), {
+                passengerName: userProfile.name,
+                passengerPhone: userProfile.phone,
+                pickupAddress: pickupName,
+                pickupCoords: coordsA,
+                destination: destName,
+                destinationCoords: coordsB,
+                tariff: chosenTariff,
+                paymentMethod: payMethod,
+                silentRide: silentMode,
+                price: chosenPrice,
+                status: "searching",
+                passengerMessage: "",
+                createdAt: serverTimestamp()
+            });
+
+            activeOrderId = ref.id;
+            document.getElementById('stepTariffSelect').style.display = 'none';
+            document.getElementById('stepActiveRide').style.display = 'block';
+            document.getElementById('assignedDriverCard').style.display = 'none';
+            document.getElementById('quickChatRow').style.display = 'none';
+            document.getElementById('rideTitleTxt').innerText = "Mashina qidirilmoqda...";
+            document.getElementById('rideSubtitleTxt').style.display = "block";
+            moveSheetTo('mid');
+
+            onSnapshot(doc(window.db, "orders", activeOrderId), (snap) => {
+                const o = snap.data();
+                if (!o) return;
+
+                if (o.status === "accepted") {
+                    document.getElementById('rideTitleTxt').innerText = "Haydovchi yo‘lda • 3 daq";
+                    document.getElementById('rideSubtitleTxt').style.display = "none";
+                    document.getElementById('assignedDriverCard').style.display = 'flex';
+                    document.getElementById('quickChatRow').style.display = 'flex';
+                    document.getElementById('driverNameEl').innerText = o.driverName || "Haydovchi";
+                    document.getElementById('driverCarModelEl').innerText = o.driverCarModel || "Chevrolet Cobalt";
+                    document.getElementById('driverPlateEl').innerText = o.driverPlate || "40 A 777 AA";
+                    startTaxiAnim();
+                } else if (o.status === "completed") {
+                    userBonus += 500;
+                    document.getElementById('userBonusDisplay').innerText = userBonus.toLocaleString() + " so‘m";
+                    resetToWhereTo();
+                    document.getElementById('ratingModal').style.display = 'flex';
+                }
+            });
+        } catch (err) {
+            alert("Xato: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Buyurtma berish";
+        }
+    }
+
+    async function sendChatMsg(msg) {
+        if (!activeOrderId || !window.firebaseReady) return;
+        const { doc, updateDoc } = window.fs;
+        await updateDoc(doc(window.db, "orders", activeOrderId), { passengerMessage: msg });
+        document.getElementById('chatSentNotice').innerText = `Yuborildi: "${msg}"`;
+        setTimeout(() => document.getElementById('chatSentNotice').innerText = "", 2500);
+    }
+
+    function startTaxiAnim() {
+        if (markerTaxi) return;
+        let lat = coordsA[0] + 0.008;
+        let lng = coordsA[1] + 0.008;
+
+        const icon = L.divIcon({ html: '<div style="font-size:28px;">🚖</div>', className: '' });
+        markerTaxi = L.marker([lat, lng], { icon }).addTo(map);
+
+        taxiAnimTimer = setInterval(() => {
+            lat += (coordsA[0] - lat) * 0.12;
+            lng += (coordsA[1] - lng) * 0.12;
+            markerTaxi.setLatLng([lat, lng]);
+        }, 900);
+    }
+
+    async function cancelOrder() {
+        if (activeOrderId && window.firebaseReady) {
+            const { doc, updateDoc } = window.fs;
+            await updateDoc(doc(window.db, "orders", activeOrderId), { status: "cancelled" });
+        }
+        resetToWhereTo();
+    }
+
+    function applyPromoCode() {
+        const c = document.getElementById('promoInput').value.trim().toUpperCase();
+        if (c === "AI2026" || c === "BONUS") {
+            promoOff = 3000;
+            userBonus += 3000;
+            document.getElementById('userBonusDisplay').innerText = userBonus.toLocaleString() + " so‘m";
+            alert("3 000 so‘m promokod faollashdi!");
+            closeDrawer();
+        } else {
+            alert("Promokod: AI2026");
+        }
+    }
+
+    function loadHistory() {
+        if (!userProfile || !window.firebaseReady) return;
+        const { collection, query, where, onSnapshot } = window.fs;
+        const q = query(collection(window.db, "orders"), where("passengerPhone", "==", userProfile.phone), where("status", "==", "completed"));
+        onSnapshot(q, (snap) => {
+            const box = document.getElementById('historyListContainer');
+            if (snap.empty) return;
+            box.innerHTML = "";
+            snap.forEach(d => {
+                const i = d.data();
+                box.innerHTML += `<div style="padding:10px;border-bottom:1px solid #EEE;font-size:13px;"><b>${i.destination}</b><br><span style="color:#6E7179;">${i.price.toLocaleString()} so‘m</span></div>`;
+            });
+        });
+    }
+
+    function openDrawer() { document.getElementById('sideDrawer').style.display = 'block'; }
+    function closeDrawer() { document.getElementById('sideDrawer').style.display = 'none'; }
+    function openSosModal() { document.getElementById('sosModal').style.display = 'flex'; }
+    function closeSosModal() { document.getElementById('sosModal').style.display = 'none'; }
+    function closeRatingModal() { document.getElementById('ratingModal').style.display = 'none'; }
+
+    function copyGpsLink() {
+        const link = `https://www.openstreetmap.org/?mlat=${coordsA[0]}&mlon=${coordsA[1]}#map=16/${coordsA[0]}/${coordsA[1]}`;
+        navigator.clipboard?.writeText(link);
+        alert("Manzil nusxalandi:\n" + link);
+        closeSosModal();
+    }
+</script>
+
+</body>
+</html>

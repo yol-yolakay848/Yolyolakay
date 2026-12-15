@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>YO'L-YO'LAKAY ULTRA PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+:root{--bg:#ffffff;--card:#f8fafc;--txt:#0f172a;--sub:#64748b;--brd:#e2e8f0}
+body.dark{--bg:#0f172a;--card:#1e293b;--txt:#f8fafc;--sub:#94a3b8;--brd:#334155}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:#0f172a;color:var(--txt)}
+#map{position:fixed;inset:0;width:100%;height:100%;z-index:1;background:#1e293b}
+.top{position:fixed;top:14px;left:14px;right:14px;z-index:1000;display:flex;justify-content:space-between;align-items:center}
+.l-grp{display:flex;gap:6px;align-items:center}
+.icon-btn{background:rgba(15,23,42,.95);color:#fff;border:1px solid rgba(255,255,255,.15);width:38px;height:38px;border-radius:12px;font-size:15px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.brand{background:rgba(15,23,42,.95);color:#fff;padding:9px 12px;border-radius:12px;font-size:12px;font-weight:900;border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;gap:5px;cursor:pointer}
+.brand b{background:#ffcc00;color:#0f172a;font-size:9px;padding:2px 5px;border-radius:4px}
+.role{background:#fff;color:#0f172a;border:none;padding:9px 12px;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.role.drv{background:#16a34a;color:#fff}
+
+.drawer-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2500}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:82%;background:var(--bg);color:var(--txt);z-index:2600;padding:20px 15px;display:flex;flex-direction:column;justify-content:space-between;transform:translateX(-100%);transition:.25s;overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+.u-head{display:flex;align-items:center;gap:11px;padding-bottom:12px;border-bottom:1px solid var(--brd);margin-bottom:10px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#ffcc00;color:#0f172a;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+.d-item{display:flex;align-items:center;gap:10px;padding:11px 9px;border-radius:11px;font-size:13px;font-weight:700;color:var(--txt);cursor:pointer;border:none;background:transparent;width:100%;text-align:left}
+.d-item:active{background:var(--card)}
+.admin-link{background:#fee2e2;color:#dc2626;margin-top:6px}
+
+.sheet{position:fixed;bottom:0;left:0;right:0;z-index:1000;background:var(--bg);color:var(--txt);padding:10px 15px 18px;border-radius:24px 24px 0 0;box-shadow:0 -10px 35px rgba(0,0,0,.3)}
+.bar{width:36px;height:4px;background:var(--brd);border-radius:4px;margin:0 auto 8px}
+.srv-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.srv{background:var(--card);border:1.5px solid var(--brd);border-radius:11px;padding:6px 3px;text-align:center;font-size:10px;font-weight:800;cursor:pointer;color:var(--txt)}
+.srv.act{background:#0f172a;color:#ffcc00;border-color:#ffcc00}
+.srv span{display:block;font-size:15px;margin-bottom:1px}
+.fav-row{display:flex;gap:6px;margin-bottom:7px}
+.fav-chip{flex:1;background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box{background:var(--card);border:1.5px solid var(--brd);border-radius:14px;padding:3px 10px;margin-bottom:7px}
+.line{display:flex;align-items:center;gap:6px;padding:6px 0}
+.line:first-child{border-bottom:1px solid var(--brd)}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.dot.a{background:#2563eb}.dot.b{background:#ef4444}
+.line input{border:none;background:transparent;width:100%;font-size:13px;font-weight:600;color:var(--txt);outline:none}
+.s-btn{background:#eff6ff;color:#1d4ed8;border:none;padding:5px 8px;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer}
+.s-btn.find{background:#fef3c7;color:#b45309}
+.mic-btn{background:var(--brd);color:var(--txt);border:none;width:27px;height:27px;border-radius:7px;font-size:12px;cursor:pointer}
+.mic-btn.rec{background:#ef4444;color:#fff}
+.opt-row{display:flex;gap:6px;margin-bottom:7px;overflow-x:auto}
+.opt-tag{background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.opt-tag.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.tel{width:100%;padding:9px 12px;background:var(--card);border:1.5px solid var(--brd);border-radius:11px;font-size:13px;font-weight:600;color:var(--txt);margin-bottom:7px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.tc{background:var(--card);border:2px solid var(--brd);border-radius:12px;padding:7px 6px;text-align:left;cursor:pointer;color:var(--txt)}
+.tc.act{border-color:#f59e0b;background:rgba(245,158,11,.12)}
+.tc .cls{font-size:8px;font-weight:900;color:var(--sub);display:block}
+.tc b{font-size:13px;display:block;margin:1px 0}
+.tc small{font-size:11px;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:var(--sub);margin-bottom:8px}
+.surge-badge{background:#fee2e2;color:#dc2626;padding:2px 6px;border-radius:6px;font-size:10px;display:none}
+.eta{background:#f3e8ff;color:#6b21a8;padding:3px 7px;border-radius:7px;font-size:10px}
+.cta{width:100%;padding:14px;background:linear-gradient(135deg,#ffd000,#f59e0b);color:#0f172a;border:none;border-radius:13px;font-size:15px;font-weight:900;cursor:pointer}
+
+#dView{display:none;position:fixed;inset:0;background:var(--card);color:var(--txt);z-index:999;padding:68px 14px 25px;overflow-y:auto}
+.card{background:var(--bg);border-radius:14px;padding:12px;margin-bottom:10px;border-left:5px solid #f59e0b;font-size:13px;line-height:1.5;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.ok,.fin,.chat-open,.nav-btn{width:100%;padding:10px;border:none;border-radius:10px;font-weight:800;margin-top:6px;cursor:pointer;font-size:12px}
+.ok{background:#16a34a;color:#fff}.fin{background:#0f172a;color:#fff}.chat-open{background:#2563eb;color:#fff}.nav-btn{background:#f59e0b;color:#0f172a}
+.bal-card{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.bal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bal-amt{font-size:21px;font-weight:900;color:#ffcc00}
+.topup-btn{background:#16a34a;color:#fff;border:none;padding:8px 11px;border-radius:9px;font-size:11px;font-weight:800;cursor:pointer}
+.prof-info{font-size:12px;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.1);padding-top:8px}
+.edit-btn{background:rgba(255,255,255,.15);color:#fff;border:none;padding:5px 9px;border-radius:7px;font-size:11px;cursor:pointer}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);text-align:center;font-size:11px}
+.stat-row b{display:block;font-size:13px;color:#38bdf8}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:3000;align-items:center;justify-content:center;padding:16px}
+.m-box{background:var(--bg);color:var(--txt);width:100%;max-width:410px;max-height:85vh;overflow-y:auto;border-radius:18px;padding:16px}
+.m-box h3{margin-bottom:10px;font-size:16px}
+.m-in{width:100%;padding:9px 11px;border:1.5px solid var(--brd);background:var(--card);color:var(--txt);border-radius:10px;margin-bottom:8px;font-size:13px;outline:none}
+.m-row{display:flex;gap:8px;margin-top:8px}
+.m-save{flex:1;padding:11px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer}
+.m-close{padding:11px 14px;background:var(--brd);color:var(--txt);border:none;border-radius:10px;font-weight:800;cursor:pointer}
+.chat-box{height:150px;overflow-y:auto;background:var(--card);border-radius:10px;padding:9px;margin-bottom:8px;font-size:13px}
+.q-msgs{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px}
+.q-btn{background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:5px 8px;border-radius:7px;font-size:11px;white-space:nowrap;cursor:pointer}
+.adm-drv{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:10px;margin-bottom:8px;font-size:12px}
+.card-num{background:var(--card);border:1.5px dashed var(--sub);padding:11px;border-radius:10px;text-align:center;font-size:15px;font-weight:900;margin:8px 0}
+.taxi-pin{font-size:22px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="l-grp">
+    <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+    <div class="brand" onclick="getGPS()">YO'L-YO'LAKAY <b>ULTRA</b></div>
+  </div>
+  <div class="l-grp">
+    <button class="icon-btn" onclick="toggleLang()" id="langBtn">UZ</button>
+    <button class="icon-btn" onclick="toggleDark()" id="darkBtn">🌙</button>
+    <button class="role" id="rBtn" onclick="swRole()">Yo‘lovchi</button>
+  </div>
+</div>
+
+<div class="drawer-bg" id="drawerBg" onclick="toggleDrawer(false)"></div>
+<div class="drawer" id="drawer">
+  <div>
+    <div class="u-head">
+      <div class="avatar" id="uAvatar">Y</div>
+      <div>
+        <div style="font-weight:900;font-size:15px" id="uNameTxt">Yo‘lovchi</div>
+        <div style="font-size:11px;color:var(--sub)" id="uPhoneTxt">Bonus: <b id="uBonusTxt">0</b> so‘m</div>
+      </div>
+    </div>
+    <button class="d-item" onclick="openPassProf()"><span>👤</span> <span data-t="prof">Mening profilim</span></button>
+    <button class="d-item" onclick="openFavModal()"><span>📍</span> <span data-t="favs">Saqlangan manzillar</span></button>
+    <button class="d-item" onclick="openPromo()"><span>🎁</span> <span data-t="promo">Promokod kiritish</span></button>
+    <button class="d-item" onclick="togglePayMethod()"><span>💳</span> <span data-t="pay">To‘lov:</span> <b id="payTxt">Naqd</b></button>
+    <button class="d-item" onclick="openHistory()"><span>🕒</span> <span data-t="hist">Buyurtmalar tarixi</span></button>
+    <button class="d-item" onclick="shareSOS()"><span>🆘</span> <span data-t="sos">Xavfsizlik / SOS</span></button>
+    <button class="d-item" onclick="shareRef()"><span>🤝</span> <span data-t="ref">Do‘stni taklif qilish</span></button>
+    <button class="d-item" onclick="callSupport()"><span>🎧</span> <span data-t="sup">Qo‘llab-quvvatlash</span></button>
+  </div>
+  <div>
+    <button class="d-item admin-link" onclick="openAdminAuth()"><span>🛡️</span> Admin Panel</button>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<div class="sheet" id="pView">
+  <div class="bar"></div>
+  <div id="orderForm">
+    <div class="srv-tabs">
+      <div class="srv act" onclick="setSrv(this,'Taksi')"><span>🚕</span>Taksi</div>
+      <div class="srv" onclick="setSrv(this,'Dostavka')"><span>📦</span>Dostavka</div>
+      <div class="srv" onclick="setSrv(this,'Yuk')"><span>🚚</span>Yuk</div>
+      <div class="srv" onclick="setSrv(this,'Viloyat')"><span>🛣️</span>Viloyat</div>
+    </div>
+    <div class="fav-row">
+      <div class="fav-chip" onclick="useFav('home')">🏠 <span id="homeLbl">Uy manzili</span></div>
+      <div class="fav-chip" onclick="useFav('work')">💼 <span id="workLbl">Ish manzili</span></div>
+    </div>
+    <div class="box">
+      <div class="line"><span class="dot a"></span><input id="fIn" placeholder="Qayerdan?"><button class="s-btn" onclick="getGPS()">GPS</button></div>
+      <div class="line"><span class="dot b"></span><input id="tIn" placeholder="Qayerga?"><button class="mic-btn" id="micBtn" onclick="startVoice()">🎤</button><button class="s-btn find" onclick="searchPlace()">Topish</button></div>
+    </div>
+    <div class="opt-row">
+      <div class="opt-tag" onclick="toggleOpt(this,'Konditsioner')">❄️ Konditsioner</div>
+      <div class="opt-tag" onclick="toggleOpt(this,'Yukxona bo‘sh')">🧳 Yukxona</div>
+      <div class="opt-tag" onclick="toggleOpt(this,'Bola o‘rindig‘i')">👶 Bola</div>
+    </div>
+    <input class="tel" id="pIn" type="tel" placeholder="Telefon: +998 90 123 45 67">
+    <div class="grid">
+      <div class="tc act" onclick="setT(this,'Start',4000,1200)"><span class="cls">STANDART</span><b>Start</b><small id="c1">4 000 so‘m</small></div>
+      <div class="tc" onclick="setT(this,'Ekonom',6000,1600)"><span class="cls">KOMFORT</span><b>Ekonom</b><small id="c2">6 000 so‘m</small></div>
+      <div class="tc" onclick="setT(this,'Biznes',10000,2500)"><span class="cls">VIP KLASS</span><b>Biznes</b><small id="c3">10 000 so‘m</small></div>
+    </div>
+    <div class="meta">
+      <span id="dTxt">Masofa: 0.0 km</span>
+      <span class="surge-badge" id="surgeBadge">🔥 Talab yuqori</span>
+      <span class="eta" id="etaTxt">~ 0 daq</span>
+      <span id="pTxt">Jami: 4 000 so‘m</span>
+    </div>
+    <button class="cta" id="ctaBtn" onclick="send()">Buyurtma berish</button>
+  </div>
+  <div id="rideStatus" style="display:none;text-align:center;padding:8px 0"></div>
+</div>
+
+<div id="dView">
+  <div class="bal-card">
+    <div class="bal-top">
+      <div>
+        <div style="font-size:11px;color:#94a3b8;font-weight:700">SHAFYOR BALANSI • <span id="dRate" style="color:#ffcc00">★ 5.0</span></div>
+        <div class="bal-amt" id="dBal">0 so‘m</div>
+      </div>
+      <button class="topup-btn" onclick="openTopup()">+ Pul tushirish</button>
+    </div>
+    <div class="prof-info">
+      <div id="dInfo">Profil to‘ldirilmagan</div>
+      <button class="edit-btn" onclick="openProf()">Tahrirlash</button>
+    </div>
+    <div class="stat-row">
+      <div>Safarlar<b id="stTrips">0</b></div>
+      <div>Tushum<b id="stEarn">0</b></div>
+      <div onclick="toggleDrvOnline()" style="cursor:pointer">Liniya<b id="drvOnlineTxt" style="color:#4ade80">ONLAYN</b></div>
+    </div>
+  </div>
+  <h4 style="margin-bottom:10px;color:var(--sub);font-size:13px">BUYURTMALAR (Komissiya: <span id="commShow">1 000</span> so‘m)</h4>
+  <div id="list">Yuklanmoqda...</div>
+</div>
+
+<div class="modal" id="favModal">
+  <div class="m-box">
+    <h3>📍 Doimiy manzillar</h3>
+    <input class="m-in" id="homeIn" placeholder="Uy manzili">
+    <input class="m-in" id="workIn" placeholder="Ish manzili">
+    <div class="m-row"><button class="m-save" onclick="saveFavs()">Saqlash</button><button class="m-close" onclick="closeModals()">Yopish</button></div>
+  </div>
+</div>
+
+<div class="modal" id="chatModal">
+  <div class="m-box">
+    <h3>💬 Jonli Chat</h3>
+    <div class="chat-box" id="chatMsgs">Xabarlar yo‘q</div>
+    <div class="q-msgs">
+      <button class="q-btn" onclick="sendChat('Chiqyapman')">Chiqyapman</button>
+      <button class="q-btn" onclick="sendChat('Darvoza oldidaman')">Darvoza oldidaman</button>
+      <button class="q-btn" onclick="sendChat('5 daqiqada yetaman')">5 daqiqada yetaman</button>
+    </div>
+    <input class="m-in" id="chatIn" placeholder="Xabar yozing...">
+    <div class="m-row"><button class="m-save" onclick="sendChat()">Yuborish</button><button class="m-close" onclick="closeModals()">Yopish</button></div>
+  </div>
+</div>
+
+<div class="modal" id="rateModal">
+  <div class="m-box" style="text-align:center">
+    <h3>Safarni baholang</h3>
+    <p style="font-size:13px;color:var(--sub)">Sizga 5% keshbek yozildi!</p>
+    <div style="font-size:28px;margin:12px 0;cursor:pointer" onclick="rateDrv(5)">⭐⭐⭐⭐⭐</div>
+    <button class="m-save" style="width:100%" onclick="rateDrv(5)">A'lo (5 yulduz)</button>
+  </div>
+</div>
+
+<div class="modal" id="passModal">
+  <div class="m-box">
+    <h3>Yo‘lovchi profili</h3>
+    <input class="m-in" id="pNameIn" placeholder="Ismingiz">
+    <input class="m-in" id="pTelIn" type="tel" placeholder="Telefon (+998...)">
+    <div class="m-row"><button class="m-save" onclick="savePassProf()">Saqlash</button><button class="m-close" onclick="closeModals()">Yopish</button></div>
+  </div>
+</div>
+
+<div class="modal" id="promoModal">
+  <div class="m-box">
+    <h3>🎁 Promokod kiritish</h3>
+    <input class="m-in" id="promoIn" placeholder="Kodni yozing (Masalan: YANGI)">
+    <div class="m-row"><button class="m-save" onclick="applyPromo()">Faollashtirish</button><button class="m-close" onclick="closeModals()">Yopish</button></div>
+  </div>
+</div>
+
+<div class="modal" id="histModal">
+  <div class="m-box">
+    <h3>Buyurtmalar tarixi</h3>
+    <div id="histList" style="font-size:13px">Tarix bo‘sh</div>
+    <div class="m-row"><button class="m-close" style="width:100%" onclick="closeModals()">Yopish</button></div>
+  </div>
+</div>
+
+<div class="modal" id="profModal">
+  <div class="m-box">
+    <h3>Haydovchi ma'lumotlari</h3>
+    <input class="m-in" id="dName" placeholder="Ism va Familiya">
+    <input class="m-in" id="dPhone" type="tel" placeholder="Telefon (+998...)">
+    <input class="m-in" id="dPass" placeholder="Pasport seriya (AA 1234567)">
+    <input class="m-in" id="dCar" placeholder="Mashina rusumi (Oq Cobalt)">
+    <input class="m-in" id="dNum" placeholder="Davlat raqami (40 A 777 AA)">
+    <div class="m-row"><button class="m-save" onclick="saveProf()">Saqlash</button><button class="m-close" onclick="closeModals()">Yopish</button></div>
+  </div>
+</div>
+
+<div class="modal" id="topupModal">
+  <div class="m-box">
+    <h3>Hisobni to‘ldirish</h3>
+    <div class="card-num" id="admCardShow">8600 0000 0000 0000</div>
+    <p style="font-size:12px;margin-bottom:10px">ID raqamingiz: <b id="drvIdTxt" style="color:#2563eb"></b></p>
+    <div class="m-row"><button class="m-save" onclick="copyCard()">Nusxalash</button><button class="m-close" onclick="closeModals()">Yopish</button></div>
+  </div>
+</div>
+
+<div class="modal" id="adminModal">
+  <div class="m-box">
+    <h3>🛡️ Admin Panel</h3>
+    <div style="background:var(--card);padding:10px;border-radius:10px;margin-bottom:10px;font-size:12px">
+      Jami buyurtmalar: <b id="admTotOrd">0</b> • Tushum: <b id="admTotRev" style="color:#16a34a">0 so‘m</b>
+    </div>
+    <input class="m-in" id="setCardIn" placeholder="Admin karta raqami">
+    <input class="m-in" id="setCommIn" type="number" placeholder="Komissiya (so‘m)">
+    <input class="m-in" id="setSurgeIn" type="number" step="0.1" placeholder="Narx koeffitsienti (1.0 = oddiy, 1.3 = yuqori)">
+    <input class="m-in" id="setPromoCode" placeholder="Promokod nomi (YANGI)">
+    <input class="m-in" id="setPromoAmt" type="number" placeholder="Chegirma summasi (2000)">
+    <button class="m-save" style="width:100%;margin-bottom:12px" onclick="saveSysConfig()">Saqlash</button>
+    <div id="adminDrvList">Yuklanmoqda...</div>
+    <div class="m-row"><button class="m-close" style="width:100%" onclick="closeModals()">Yopish</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+let map,mA,mB,ln,db,drvRef,allDrvRef,cfgRef;
+let lang='uz',srv='Taksi',tr='Start',bs=4000,rt=1200,km=0,tot=4000,disc=0,payM='Naqd',drv=false,activeChatId=null,lastDrvId=null,destCoords=null;
+let opts=[];
+let drvData={name:'',phone:'',pass:'',car:'',num:'',bal:0,rate:5.0,trips:0,earn:0,online:true,blocked:false};
+let sysCfg={card:'8600 0000 0000 0000',comm:1000,surge:1.0,support:'+998900000000',pass:'7777',promoCode:'YANGI',promoAmt:2000};
+let carMarkers={};
+let drvId=localStorage.getItem('yy_drv_id')||('DRV_'+Math.floor(100000+Math.random()*900000));
+localStorage.setItem('yy_drv_id',drvId);
+let myOrderId=localStorage.getItem('yy_my_order');
+
+const dict={
+  uz:{prof:'Mening profilim',favs:'Saqlangan manzillar',promo:'Promokod kiritish',pay:'To‘lov:',hist:'Buyurtmalar tarixi',sos:'Xavfsizlik / SOS',ref:'Do‘stni taklif qilish',sup:'Qo‘llab-quvvatlash',cta:'Buyurtma berish'},
+  ru:{prof:'Мой профиль',favs:'Мои адреса',promo:'Ввести промокод',pay:'Оплата:',hist:'История заказов',sos:'Безопасность / SOS',ref:'Пригласить друга',sup:'Поддержка',cta:'Заказать'}
+};
+function toggleLang(){
+  lang=lang==='uz'?'ru':'uz';
+  document.getElementById('langBtn').innerText=lang.toUpperCase();
+  document.querySelectorAll('[data-t]').forEach(el=>{const k=el.getAttribute('data-t');if(dict[lang][k])el.innerText=dict[lang][k];});
+  document.getElementById('ctaBtn').innerText=dict[lang].cta;
+}
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  document.getElementById('darkBtn').innerText=document.body.classList.contains('dark')?'☀️':'🌙';
+}
+function toggleDrawer(o){
+  document.getElementById('drawerBg').style.display=o?'block':'none';
+  document.getElementById('drawer').classList.toggle('open',o);
+}
+function closeModals(){document.querySelectorAll('.modal').forEach(m=>m.style.display='none')}
+function loadPassProf(){
+  const pn=localStorage.getItem('yy_p_name')||'Yo‘lovchi';
+  const pt=localStorage.getItem('yy_p_tel')||'';
+  const bon=parseInt(localStorage.getItem('yy_bonus')||'0');
+  document.getElementById('uNameTxt').innerText=pn;
+  document.getElementById('uAvatar').innerText=pn[0].toUpperCase();
+  document.getElementById('uBonusTxt').innerText=bon.toLocaleString();
+  if(pt)document.getElementById('pIn').value=pt;
+  const h=localStorage.getItem('yy_fav_home'),w=localStorage.getItem('yy_fav_work');
+  if(h)document.getElementById('homeLbl').innerText=h;
+  if(w)document.getElementById('workLbl').innerText=w;
+}
+loadPassProf();
+
+function toggleOpt(el,name){
+  el.classList.toggle('on');
+  if(opts.includes(name))opts=opts.filter(x=>x!==name);
+  else opts.push(name);
+}
+function openFavModal(){
+  toggleDrawer(false);
+  document.getElementById('homeIn').value=localStorage.getItem('yy_fav_home')||'';
+  document.getElementById('workIn').value=localStorage.getItem('yy_fav_work')||'';
+  document.getElementById('favModal').style.display='flex';
+}
+function saveFavs(){
+  localStorage.setItem('yy_fav_home',document.getElementById('homeIn').value.trim());
+  localStorage.setItem('yy_fav_work',document.getElementById('workIn').value.trim());
+  loadPassProf();closeModals();
+}
+function useFav(type){
+  const val=localStorage.getItem('yy_fav_'+type);
+  if(!val)return openFavModal();
+  document.getElementById('tIn').value=val;searchPlace();
+}
+function shareSOS(){
+  toggleDrawer(false);
+  const msg=`Yo'l-Yo'lakay SOS: Men ${document.getElementById('fIn').value} dan ${document.getElementById('tIn').value||'manzil'} ga yo'l oldim.`;
+  if(navigator.share)navigator.share({text:msg});
+  else{navigator.clipboard.writeText(msg);alert("Marshrut nusxalandi!");}
+}
+function openPassProf(){toggleDrawer(false);document.getElementById('passModal').style.display='flex'}
+function savePassProf(){
+  localStorage.setItem('yy_p_name',document.getElementById('pNameIn').value.trim()||'Yo‘lovchi');
+  localStorage.setItem('yy_p_tel',document.getElementById('pTelIn').value.trim());
+  loadPassProf();closeModals();
+}
+function togglePayMethod(){payM=payM==='Naqd'?'Karta':'Naqd';document.getElementById('payTxt').innerText=payM;}
+function openPromo(){toggleDrawer(false);document.getElementById('promoModal').style.display='flex'}
+function applyPromo(){
+  const c=document.getElementById('promoIn').value.trim().toUpperCase();
+  if(c && c===sysCfg.promoCode.toUpperCase()){disc=sysCfg.promoAmt;upd();closeModals();alert(`-${disc.toLocaleString()} so‘m chegirma!`);}
+  else alert("Noto‘g‘ri promokod!");
+}
+function shareRef(){toggleDrawer(false);alert(`Taklif kodingiz: ${drvId.replace('DRV_','UZ')}`);}
+function openHistory(){
+  toggleDrawer(false);
+  const h=JSON.parse(localStorage.getItem('yy_hist')||'[]');
+  document.getElementById('histList').innerHTML=h.length?h.map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--brd)"><b>${x.f} ➔ ${x.t}</b><br>${x.pr}</div>`).join(''):'Tarix bo‘sh';
+  document.getElementById('histModal').style.display='flex';
+}
+function callSupport(){toggleDrawer(false);location.href='tel:'+sysCfg.support}
+function openAdminAuth(){
+  toggleDrawer(false);
+  if(prompt("Admin paroli (7777):")===sysCfg.pass){
+    document.getElementById('setCardIn').value=sysCfg.card;
+    document.getElementById('setCommIn').value=sysCfg.comm;
+    document.getElementById('setSurgeIn').value=sysCfg.surge||1.0;
+    document.getElementById('setPromoCode').value=sysCfg.promoCode;
+    document.getElementById('setPromoAmt').value=sysCfg.promoAmt;
+    document.getElementById('adminModal').style.display='flex';
+  }
+}
+function saveSysConfig(){
+  if(!cfgRef)return;
+  cfgRef.update({
+    card:document.getElementById('setCardIn').value.trim()||sysCfg.card,
+    comm:parseInt(document.getElementById('setCommIn').value)||1000,
+    surge:parseFloat(document.getElementById('setSurgeIn').value)||1.0,
+    promoCode:document.getElementById('setPromoCode').value.trim()||'YANGI',
+    promoAmt:parseInt(document.getElementById('setPromoAmt').value)||2000
+  }).then(()=>alert("Saqlandi!"));
+}
+function addDrvBal(id,b,a){if(allDrvRef)allDrvRef.child(id).update({bal:(b||0)+a})}
+function toggleBlockDrv(id,cur){if(allDrvRef)allDrvRef.child(id).update({blocked:!cur})}
+function toggleDrvOnline(){
+  if(!drvRef)return;
+  const st=!(drvData.online!==false);
+  drvRef.update({online:st});
+}
+function swRole(){
+  drv=!drv;const b=document.getElementById('rBtn');
+  b.innerText=drv?'Haydovchi':'Yo‘lovchi';b.classList.toggle('drv',drv);
+  document.getElementById('dView').style.display=drv?'block':'none';
+  document.getElementById('pView').style.display=drv?'none':'block';
+  if(drv && !drvData.name) openProf();
+}
+function openProf(){document.getElementById('profModal').style.display='flex'}
+function openTopup(){document.getElementById('drvIdTxt').innerText=drvId;document.getElementById('topupModal').style.display='flex'}
+function saveProf(){
+  const name=document.getElementById('dName').value.trim(),phone=document.getElementById('dPhone').value.trim(),pass=document.getElementById('dPass').value.trim(),car=document.getElementById('dCar').value.trim(),num=document.getElementById('dNum').value.trim();
+  if(!name||!phone||!pass||!car||!num)return alert("To‘liq kiriting!");
+  if(drvRef)drvRef.set({name,phone,pass,car,num,bal:drvData.name?(drvData.bal||0):10000,rate:drvData.rate||5.0,trips:drvData.trips||0,earn:drvData.earn||0,online:true,blocked:false}).then(()=>{closeModals();alert("Saqlandi!");});
+}
+function copyCard(){navigator.clipboard.writeText(sysCfg.card.replace(/\s+/g,''));alert("Nusxalandi!")}
+function setSrv(el,s){document.querySelectorAll('.srv').forEach(x=>x.classList.remove('act'));el.classList.add('act');srv=s;upd();}
+function setT(el,n,b,r){document.querySelectorAll('.tc').forEach(x=>x.classList.remove('act'));el.classList.add('act');tr=n;bs=b;rt=r;upd();}
+function upd(){
+  const mult=(srv==='Yuk'?2:srv==='Viloyat'?1.5:1)*(sysCfg.surge||1.0);
+  document.getElementById('surgeBadge').style.display=(sysCfg.surge>1.0)?'inline-block':'none';
+  document.getElementById('c1').innerText=Math.round((4000+km*1200)*mult).toLocaleString()+" so‘m";
+  document.getElementById('c2').innerText=Math.round((6000+km*1600)*mult).toLocaleString()+" so‘m";
+  document.getElementById('c3').innerText=Math.round((10000+km*2500)*mult).toLocaleString()+" so‘m";
+  tot=Math.max(3000,Math.round((bs+km*rt)*mult)-disc);
+  document.getElementById('dTxt').innerText=`Masofa: ${km} km`;
+  document.getElementById('etaTxt').innerText=`~ ${Math.max(2,Math.round(km*2.2))} daq`;
+  document.getElementById('pTxt').innerText=`Jami: ${tot.toLocaleString()} so‘m`;
+}
+function startVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return alert("Ovozli qidiruv qo‘llab-quvvatlanmaydi.");
+  const rec=new SR();rec.lang='uz-UZ';
+  document.getElementById('micBtn').classList.add('rec');
+  rec.onresult=e=>{document.getElementById('tIn').value=e.results[0][0].transcript;document.getElementById('micBtn').classList.remove('rec');searchPlace();};
+  rec.onend=()=>document.getElementById('micBtn').classList.remove('rec');
+  rec.start();
+}
+function openChat(oid){
+  activeChatId=oid;
+  document.getElementById('chatModal').style.display='flex';
+  if(db)db.child(oid+'/chat').on('value',s=>{
+    const v=s.val()||{};
+    document.getElementById('chatMsgs').innerHTML=Object.values(v).map(m=>`<div style="margin-bottom:6px"><b>${m.who}:</b> ${m.txt}</div>`).join('')||'Xabarlar yo‘q';
+  });
+}
+function sendChat(qTxt){
+  const txt=qTxt||document.getElementById('chatIn').value.trim();
+  if(!txt||!activeChatId||!db)return;
+  db.child(activeChatId+'/chat').push({who:drv?'Haydovchi':'Yo‘lovchi',txt});
+  document.getElementById('chatIn').value='';
+}
+function rateDrv(stars){
+  if(lastDrvId && allDrvRef) allDrvRef.child(lastDrvId).update({rate:stars});
+  closeModals();
+}
+function openNav(lat,lng){
+  if(lat && lng) window.open(`https://yandex.uz/maps/?rtext=~${lat},${lng}&rtt=auto`,'_blank');
+  else alert("Koordinata topilmadi.");
+}
+
+window.addEventListener('load',()=>{
+  if(typeof L!=='undefined'){
+    const st=[40.4711,71.7247];
+    map=L.map('map',{zoomControl:false}).setView(st,14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+    mA=L.marker(st).addTo(map);
+    map.on('click',e=>setDestination([e.latlng.lat,e.latlng.lng],`Tanlangan nuqta (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`));
+    getGPS();
+  }
+  if(typeof firebase!=='undefined'){
+    firebase.initializeApp({apiKey:"AIzaSyD34N1dKDgCgj4cmJPjLxTwBhqUn7NKwCM",databaseURL:atob("aHR0cHM6Ly9ib2J1ci04NDI4Ny1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20=")});
+    db=firebase.database().ref('orders');
+    drvRef=firebase.database().ref('drivers/'+drvId);
+    allDrvRef=firebase.database().ref('drivers');
+    cfgRef=firebase.database().ref('config');
+
+    cfgRef.on('value',s=>{
+      if(s.val()){sysCfg={...sysCfg,...s.val()};document.getElementById('admCardShow').innerText=sysCfg.card;document.getElementById('commShow').innerText=sysCfg.comm.toLocaleString();upd();}
+    });
+    drvRef.on('value',s=>{
+      const v=s.val();
+      if(v){
+        drvData=v;
+        document.getElementById('dBal').innerText=(v.bal||0).toLocaleString()+" so‘m";
+        document.getElementById('dRate').innerText="★ "+(v.rate||5.0);
+        document.getElementById('stTrips').innerText=v.trips||0;
+        document.getElementById('stEarn').innerText=(v.earn||0).toLocaleString();
+        document.getElementById('drvOnlineTxt').innerText=(v.online!==false)?'ONLAYN':'OFLAYN';
+        document.getElementById('drvOnlineTxt').style.color=(v.online!==false)?'#4ade80':'#f87171';
+        document.getElementById('dInfo').innerHTML=`<b>${v.name}</b> • ${v.car} (${v.num}) ${v.blocked?'<span style="color:#ef4444">[BLOK]</span>':''}`;
+      }
+    });
+    allDrvRef.on('value',s=>{
+      const v=s.val()||{};const adm=document.getElementById('adminDrvList');adm.innerHTML='';
+      Object.entries(v).forEach(([id,d])=>{
+        if(map && typeof L!=='undefined' && d.lat && d.lng && d.online!==false && id!==drvId){
+          const icon=L.divIcon({html:'🚕',className:'taxi-pin',iconSize:[26,26]});
+          if(carMarkers[id])carMarkers[id].setLatLng([d.lat,d.lng]);
+          else carMarkers[id]=L.marker([d.lat,d.lng],{icon}).addTo(map);
+        }
+        adm.innerHTML+=`<div class="adm-drv"><b>${d.name}</b> (${d.car} ${d.num})<br>Pasport: ${d.pass} • Balans: <b>${(d.bal||0).toLocaleString()} so‘m</b><div style="display:flex;gap:5px;margin-top:5px"><button class="ok" style="padding:5px;margin:0" onclick="addDrvBal('${id}',${d.bal||0},20000)">+20 000</button><button class="fin" style="padding:5px;margin:0;background:${d.blocked?'#16a34a':'#dc2626'}" onclick="toggleBlockDrv('${id}',${!!d.blocked})">${d.blocked?'Ochish':'Bloklash'}</button></div></div>`;
+      });
+    });
+    db.on('value',s=>{
+      const l=document.getElementById('list');l.innerHTML='';const v=s.val();
+      if(!v){if(myOrderId)resetPassenger();return l.innerHTML='Buyurtmalar yo‘q';}
+      const entries=Object.entries(v);
+      document.getElementById('admTotOrd').innerText=entries.length;
+      document.getElementById('admTotRev').innerText=(entries.filter(([_,o])=>o.st!=='yangi').length*sysCfg.comm).toLocaleString()+" so‘m";
+
+      if(myOrderId && v[myOrderId]){
+        const mo=v[myOrderId];
+        if(mo.st==='done'){
+          lastDrvId=mo.drvId;
+          const bon=parseInt(localStorage.getItem('yy_bonus')||'0')+Math.round((mo.rawPr||5000)*0.05);
+          localStorage.setItem('yy_bonus',bon);loadPassProf();
+          const h=JSON.parse(localStorage.getItem('yy_hist')||'[]');h.unshift({f:mo.f,t:mo.t,pr:mo.pr});localStorage.setItem('yy_hist',JSON.stringify(h.slice(0,20)));
+          resetPassenger();document.getElementById('rateModal').style.display='flex';
+        }else{
+          document.getElementById('orderForm').style.display='none';
+          const stBox=document.getElementById('rideStatus');stBox.style.display='block';
+          stBox.innerHTML=mo.st==='yangi'?`<b>Haydovchi qidirilmoqda...</b><p>${mo.f} ➔ ${mo.t} (${mo.pr})</p><button class="fin" style="background:#dc2626" onclick="cancelOrder()">Bekor qilish</button>`:`<b>Haydovchi: ${mo.drvName} (${mo.drvCar} ${mo.drvNum})</b><p>${mo.pr} • ${mo.payM||'Naqd'}</p><button class="chat-open" onclick="openChat('${myOrderId}')">💬 Haydovchi bilan chat</button>`;
+        }
+      }
+      if(drvData.online===false)return l.innerHTML='<p style="color:#ef4444;font-weight:700">Siz OFLAYN rejimdasiz. Buyurtma olish uchun ONLAYN ga o‘ting.</p>';
+      entries.reverse().forEach(([id,o])=>{
+        if(o.st==='done')return;
+        const optStr=o.opts&&o.opts.length?`<br><small style="color:#2563eb">Talablar: ${o.opts.join(', ')}</small>`:'';
+        const btn=o.st==='yangi'?`<button class="ok" onclick="acceptOrder('${id}',${o.rawPr||5000})">Qabul qilish (-${sysCfg.comm} so‘m)</button>`:`<button class="nav-btn" onclick="openNav(${o.dLat||0},${o.dLng||0})">🧭 Navigator (Yandex)</button><button class="chat-open" onclick="openChat('${id}')">💬 Chat</button><button class="fin" onclick="finishOrder('${id}')">Yakunlash</button>`;
+        l.innerHTML+=`<div class="card"><b>[${o.srv||'Taksi'}] ${o.f} ➔ ${o.t}</b>${optStr}<br>Tel: <a href="tel:${o.p}">${o.p}</a> • <b>${o.pr}</b> (${o.payM||'Naqd'})${btn}</div>`;
+      });
+    });
+  }
+});
+
+async function setDestination(d,lbl){
+  if(!map||!mA)return;
+  destCoords=d;
+  const o=mA.getLatLng();if(mB)map.removeLayer(mB);if(ln)map.removeLayer(ln);
+  mB=L.marker(d).addTo(map);map.fitBounds([o,d],{padding:[50,50]});
+  ln=L.polyline([o,d],{color:'#eab308',weight:6}).addTo(map);
+  km=+(map.distance(o,d)/1000).toFixed(1);
+  document.getElementById('tIn').value=lbl;upd();
+}
+async function searchPlace(){
+  const q=document.getElementById('tIn').value.trim();if(!q)return;
+  const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=uz&limit=1&q=${encodeURIComponent(q)}`);
+  const d=await r.json();
+  if(d&&d[0])setDestination([parseFloat(d[0].lat),parseFloat(d[0].lon)],d[0].display_name.split(',').slice(0,2).join(','));
+  else alert("Manzil topilmadi");
+}
+function getGPS(){
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(p=>{
+    const c=[p.coords.latitude,p.coords.longitude];
+    if(map&&mA){map.setView(c,15);mA.setLatLng(c);}
+    if(drv && drvData.name && drvRef)drvRef.update({lat:c[0],lng:c[1]});
+    document.getElementById('fIn').value=`GPS (${c[0].toFixed(4)}, ${c[1].toFixed(4)})`;
+  });
+}
+function acceptOrder(id,rawPr){
+  if(drvData.blocked)return alert("Profilingiz admin tomonidan bloklangan!");
+  if(!drvData.name)return openProf();
+  if((drvData.bal||0)<sysCfg.comm)return alert("Balans yetarli emas!");
+  drvRef.update({bal:drvData.bal-sysCfg.comm,trips:(drvData.trips||0)+1,earn:(drvData.earn||0)+rawPr});
+  db.child(id).update({st:'ok',drvId,drvName:drvData.name,drvCar:drvData.car,drvNum:drvData.num});
+}
+function finishOrder(id){if(db)db.child(id).update({st:'done'})}
+function cancelOrder(){if(myOrderId&&db)db.child(myOrderId).remove();resetPassenger()}
+function resetPassenger(){
+  localStorage.removeItem('yy_my_order');myOrderId=null;
+  document.getElementById('rideStatus').style.display='none';
+  document.getElementById('orderForm').style.display='block';
+  document.getElementById('tIn').value='';
+}
+function send(){
+  if(!db)return;
+  const f=document.getElementById('fIn').value.trim(),t=document.getElementById('tIn').value.trim(),p=document.getElementById('pIn').value.trim();
+  if(!f||!t||!p)return alert("Barcha maydonlarni to‘ldiring!");
+  const ref=db.push({srv,f,t,p,tr,pr:tot.toLocaleString()+" so‘m",rawPr:tot,payM,opts,dLat:destCoords?destCoords[0]:0,dLng:destCoords?destCoords[1]:0,st:'yangi'});
+  myOrderId=ref.key;localStorage.setItem('yy_my_order',myOrderId);
+}
+</script>
+</body>
+</html>
